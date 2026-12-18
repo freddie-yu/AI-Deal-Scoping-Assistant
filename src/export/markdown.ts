@@ -33,7 +33,7 @@ export function renderPackage(s: ScopingSession) {
   const sections = composite.sections.map((part, i) => {
     let body: string;
     switch (i) {
-      case 0: body = e(s.context.customerName + ' — ' + s.context.opportunityName) + '\n\nMOCK: seeded MockAI responses; review, edits, impact, estimation, quality and export use live deterministic application logic. Arbitrary unrecorded analysis is not fabricated.\n\n' + render(part.sectionIds); break;
+      case 0: body = e(s.context.customerName + ' — ' + s.context.opportunityName) + (s.providerMode === 'PILOT' ? '\n\nPILOT: sanitized input; analysis method is recorded in generation history. Downstream AWS reference templates and estimates are reviewable drafts, not validated production design or commercial commitments.\n\n' + table(['Operation','Method','Provider / model'], Object.values(s.generationRuns).filter(r=>r.state === 'SUCCEEDED').map(r=>[r.operation,r.mode,[r.provider,r.model].filter(Boolean).join(' / ')])) + '\n\n' : '\n\nMOCK: seeded MockAI responses; review, edits, impact, estimation, quality and export use live deterministic application logic. Arbitrary unrecorded analysis is not fabricated.\n\n') + render(part.sectionIds); break;
       case 2: body = table(['Requirement', 'Description', 'Priority', 'Origin', 'Scope', 'Review', 'Measures / constraints'], requirements.map(r => [r.id,r.description,r.priority,r.origin,r.inclusion + (r.exclusionReason ? ': '+r.exclusionReason : ''),r.review,readable(r.measures) + '; ' + readable(r.technologyConstraints)])); break;
       case 6: {
         const components = accepted.filter(a => a.payload.kind === 'ArchitectureComponent');

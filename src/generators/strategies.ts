@@ -22,7 +22,7 @@ export function generateDataIntegrationStrategy(s: ScopingSession): SectionCandi
 }
 export function generateAIStrategy(s: ScopingSession): SectionCandidate[] {
   const reqs = included(s); const objective = reqs.filter(r => r.description.includes('draft replies'));
-  if (!objective.length) return [narrative('AI_STRATEGY', 'deterministic-strategy', 'Deterministic processing', 'TECHNOLOGIES', reqs, 'Use deterministic validation, workflow rules and API mappings. The reviewed scope provides no AI-specific requirement; no model or AI framework is recommended.', na('No reviewed AI objective.'))];
+  if (!objective.length) return [narrative('AI_STRATEGY', 'deterministic-strategy', 'Deterministic processing', 'TECHNOLOGIES', reqs, s.providerMode === 'PILOT' ? 'Use deterministic validation and workflow rules as a reference. No supported AI drafting pattern was identified; confirm any other AI requirements manually before accepting this template.' : 'Use deterministic validation, workflow rules and API mappings. The reviewed scope provides no AI-specific requirement; no model or AI framework is recommended.', na('No reviewed AI objective.'))];
   const controls = reqs.filter(r => /approve every reply|identifiers|audit trail/.test(r.description));
   const component = accepted(s, 'ArchitectureComponent').find(a => a.sectionKey === 'ARCHITECTURE:ai-model');
   if (!component) throw new Error('Accept the AI architecture component before AI strategy generation.');

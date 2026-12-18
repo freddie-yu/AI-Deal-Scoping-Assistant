@@ -24,7 +24,7 @@ export const ContextSchema = z.object({ customerName: text, opportunityName: tex
 const keyed = <T extends z.ZodType>(schema: T) => z.record(text, schema);
 export const ScopingSessionSchema = z.object({
   id: ids.ScopingSession, schemaVersion: z.literal('1'), revision, operationalRevision: counter.default(0),
-  context: ContextSchema, providerMode: z.literal('MOCK'), seedId: text.optional(),
+  context: ContextSchema, providerMode: z.enum(['MOCK', 'PILOT']), seedId: text.optional(),
   idCounters: z.record(z.enum(['DOC', 'SRC', 'BR', 'FR', 'NFR', 'INT', 'DATA', 'SEC', 'ASM', 'Q', 'ART', 'AS', 'RUN']), counter),
   activeSourceIds: z.array(ids.SourceDocument), collectionCounters: z.record(Collections, counter),
   documents: keyed(SourceDocumentSchema), sourceSections: keyed(SourceSectionSchema), requirements: keyed(RequirementSchema), assumptions: keyed(AssumptionSchema), questions: keyed(ClarificationQuestionSchema), artifacts: keyed(ArtifactSchema), artifactSections: keyed(ArtifactSectionSchema), generationRuns: keyed(GenerationRunSchema), configuration: ConfigurationSchema,

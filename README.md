@@ -241,3 +241,6 @@ Authority order:
 
 The official requirements file is an unchanged local copy of the supplied challenge document. Phases 0–5 implement the approved source, review, connected-artifact, deterministic-estimation, controlled-change, quality and Markdown-export contracts. See [Phase 5 validation](docs/phase-5-validation.md), [submission architecture](docs/submission-architecture.md) and the [3–5 minute demo script](docs/demo-script.md).
 
+
+## Controlled business pilot (experimental)
+Select **Pilot** when creating a session to work with explicitly sanitized new cases rather than the four recorded fixtures. Use categorized offline text or the optional local-only Ollama analysis adapter. The downstream AWS templates are proposals, not validated architecture; missing commercial inputs remain unknown. See [试点操作与验收](docs/pilot/试点操作与验收.md) and the [synthetic intake](docs/pilot/synthetic-order-intake.txt). Keep this single-user app on loopback; do not store real client identities or confidential data.

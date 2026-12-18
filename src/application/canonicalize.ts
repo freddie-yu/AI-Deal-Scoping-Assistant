@@ -4,13 +4,13 @@ import { allocateId } from '../domain/ids.js';
 import { anchorForQuote } from '../ingestion/sources.js';
 import { validateAnalysis } from '../validation/analysis.js';
 
-export function canonicalizeAnalysis(session: ScopingSession, proposal: AnalysisProposal, metadata: { provider: string; mode: 'MOCK' | 'LIVE'; fixtureVariant?: string }): void {
+export function canonicalizeAnalysis(session: ScopingSession, proposal: AnalysisProposal, metadata: { provider: string; mode: 'MOCK' | 'LIVE' | 'DETERMINISTIC'; model?: string; fixtureVariant?: string }): void {
   validateAnalysis(session, proposal);
   const runId = allocateId(session, 'RUN');
   const requirementIds = proposal.requirements.map(r => allocateId(session, r.type));
   const assumptionIds = proposal.assumptions.map(() => allocateId(session, 'ASM'));
   const questionIds = proposal.questions.map(() => allocateId(session, 'Q'));
-  const stamp = { revision: 1, lifecycle: 'ACTIVE', review: 'DRAFT', lastChangedBy: 'MOCK', generationRunId: runId } as const;
+  const stamp = { revision: 1, lifecycle: 'ACTIVE', review: 'DRAFT', lastChangedBy: metadata.mode === 'MOCK' ? 'MOCK' : metadata.mode === 'LIVE' ? 'AI' : 'ENGINE', generationRunId: runId } as const;
   const anchors = (citations: AnalysisProposal['requirements'][number]['evidence']) => citations.map(c => anchorForQuote(session, c));
   // Explicit wholesale re-analysis retires old scope; identity is never inferred by prose matching.
   for (const record of [...Object.values(session.requirements), ...Object.values(session.assumptions), ...Object.values(session.questions)]) if (record.lifecycle === 'ACTIVE') { record.lifecycle = 'RETIRED'; record.revision++; record.review = 'DRAFT'; record.lastChangedBy = 'ENGINE'; }
@@ -30,7 +30,7 @@ export function canonicalizeAnalysis(session: ScopingSession, proposal: Analysis
   });
   session.artifacts[artifactId] = { id: artifactId, revision: 1, kind: 'ANALYSIS', title: 'Requirement analysis', sectionIds, templateVersion: 'scope-v1' };
   session.context.analysisSectionIds = sectionIds;
-  const run: GenerationRun = { id: runId, operation: 'analyze', mode: 'MOCK', schemaVersion: '1', baseSessionRevision: session.revision, inputs: session.activeSourceIds.map(id => ({ node: { kind: 'SourceDocument', id }, fields: ['text'], consumedRevision: session.documents[id]!.version, valueHash: session.documents[id]!.hash })), allowedTargets: [], createWithin: [{ kind: 'COLLECTION', name: 'requirements' }, { kind: 'COLLECTION', name: 'assumptions' }, { kind: 'COLLECTION', name: 'questions' }, { kind: 'COLLECTION', name: 'artifactSections' }], state: 'SUCCEEDED', acceptance: 'ACCEPTED', proposals: [], provider: metadata.provider, fixtureVariant: metadata.fixtureVariant };
+  const run: GenerationRun = { id: runId, operation: 'analyze', mode: metadata.mode, schemaVersion: '1', baseSessionRevision: session.revision, inputs: session.activeSourceIds.map(id => ({ node: { kind: 'SourceDocument', id }, fields: ['text'], consumedRevision: session.documents[id]!.version, valueHash: session.documents[id]!.hash })), allowedTargets: [], createWithin: [{ kind: 'COLLECTION', name: 'requirements' }, { kind: 'COLLECTION', name: 'assumptions' }, { kind: 'COLLECTION', name: 'questions' }, { kind: 'COLLECTION', name: 'artifactSections' }], state: 'SUCCEEDED', acceptance: 'ACCEPTED', proposals: [], provider: metadata.provider, model: metadata.model, fixtureVariant: metadata.fixtureVariant };
   session.generationRuns[runId] = run;
   for (const key of ['requirements', 'assumptions', 'questions', 'artifacts', 'artifactSections', 'generationRuns'] as const) session.collectionCounters[key]++;
 }

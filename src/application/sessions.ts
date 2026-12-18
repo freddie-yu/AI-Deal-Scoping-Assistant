@@ -6,10 +6,10 @@ import { ValidationError } from './errors.js';
 import { loadSeed } from '../seeds/loader.js';
 import { SeedIdSchema } from '../seeds/schema.js';
 import { addSource } from '../ingestion/sources.js';
-export const CreateSessionSchema = z.object({ customerName: text.max(200), opportunityName: text.max(200) }).strict();
+export const CreateSessionSchema = z.object({ customerName: text.max(200), opportunityName: text.max(200), providerMode: z.enum(['MOCK','PILOT']).optional() }).strict();
 export function newSession(input: z.infer<typeof CreateSessionSchema>) {
   return ScopingSessionSchema.parse({
-    id: randomUUID(), schemaVersion: '1', revision: 1, context: { ...CreateSessionSchema.parse(input), analysisSectionIds: [] }, providerMode: 'MOCK',
+    id: randomUUID(), schemaVersion: '1', revision: 1, context: { customerName: input.customerName, opportunityName: input.opportunityName, analysisSectionIds: [] }, providerMode: input.providerMode ?? 'MOCK',
     idCounters: { DOC: 0, SRC: 0, BR: 0, FR: 0, NFR: 0, INT: 0, DATA: 0, SEC: 0, ASM: 0, Q: 0, ART: 0, AS: 0, RUN: 0 },
     collectionCounters: { documents: 0, sourceSections: 0, requirements: 0, assumptions: 0, questions: 0, artifacts: 0, artifactSections: 0, generationRuns: 0 },
     activeSourceIds: [], documents: {}, sourceSections: {}, requirements: {}, assumptions: {}, questions: {}, artifacts: {}, artifactSections: {}, generationRuns: {},

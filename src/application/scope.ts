@@ -3,6 +3,7 @@ import type { SessionRepository } from '../persistence/repository.js';
 import { text, RequirementSchema, AssumptionSchema, ClarificationQuestionSchema, type ScopingSession, type Requirement, type Assumption, type ClarificationQuestion } from '../domain/index.js';
 import { allocateId } from '../domain/ids.js';
 import type { AIProvider } from '../ai/provider.js';
+import { pilotAnalyze } from '../ai/pilot.js';
 import { MockAIProvider } from '../ai/mock.js';
 import { validateProposal } from '../validation/provider.js';
 import { AnalysisProposalSchema } from '../domain/analysis.js';
@@ -14,7 +15,7 @@ import { addSource } from '../ingestion/sources.js';
 import { ConflictError, ValidationError } from './errors.js';
 import { applyImpact } from '../impact/index.js';
 
-export const InputCommandSchema = z.object({ expectedRevision: z.number().int().positive(), title: text.max(200), text: z.string().max(60000).refine(v => !!v.trim(), 'Enter customer requirements.'), inputKind: z.enum(['PASTED_TEXT', 'PASTED_MARKDOWN']) }).strict();
+export const InputCommandSchema = z.object({ expectedRevision: z.number().int().positive(), title: text.max(200), text: z.string().max(60000).refine(v => !!v.trim(), 'Enter customer requirements.'), inputKind: z.enum(['PASTED_TEXT', 'PASTED_MARKDOWN']), sanitized: z.literal(true).optional() }).strict();
 export function parseCommand<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
   const result = schema.safeParse(input);
   if (!result.success) throw new ValidationError(result.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; '), result.error.issues.map(i => i.path.join('.')));
@@ -35,8 +36,12 @@ export class ScopeCommands {
     await this.repository.save(session, expectedRevision); return session;
   }
   async saveInput(id: string, input: unknown) {
-    const { expectedRevision, ...source } = parseCommand(InputCommandSchema, input);
+    const { expectedRevision, sanitized, ...source } = parseCommand(InputCommandSchema, input);
     const session = await this.snapshot(id, expectedRevision);
+    if (session.providerMode === 'PILOT') {
+      if (!sanitized) throw new ValidationError('Confirm sanitization before saving pilot source.', ['sanitized']);
+      if (/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b1[3-9]\d{9}\b/i.test(source.title + '\n' + source.text)) throw new ValidationError('Possible email, phone or credential detected. Replace it with a placeholder before saving. This is a limited check, not full redaction.', ['text']);
+    }
     addSource(session, source);
     return this.commit(session, expectedRevision);
   }
@@ -44,8 +49,9 @@ export class ScopeCommands {
     const { expectedRevision } = parseCommand(RevisionCommandSchema, input);
     const session = await this.snapshot(id, expectedRevision);
     const snapshot = structuredClone(session);
-    const result = await this.provider.generate({ operation: 'analyze', context: snapshot, schemaVersion: '1', requestedItemIds: [], fixtureVariant: 'scope' });
-    if (result.metadata.mode !== 'MOCK') throw new ValidationError('Only MOCK analysis is enabled.', ['providerMode']);
+    const request = { operation: 'analyze', context: snapshot, schemaVersion: '1', requestedItemIds: [], fixtureVariant: 'scope' } as const;
+    const result = session.providerMode === 'PILOT' ? await pilotAnalyze(request) : await this.provider.generate(request);
+    if (session.providerMode === 'MOCK' && result.metadata.mode !== 'MOCK') throw new ValidationError('Only MOCK analysis is enabled.', ['providerMode']);
     const validated = await validateProposal(result, AnalysisProposalSchema, [proposal => validateAnalysis(session, proposal)]);
     canonicalizeAnalysis(session, validated.proposal, validated.metadata);
     // Repository compare-and-save rechecks the captured revision after provider work.

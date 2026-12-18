@@ -46,10 +46,10 @@ export class JsonSessionRepository implements SessionRepository {
     const temporary = this.path(session.id, `.${randomUUID()}.tmp`);
     const backupTemporary = this.path(session.id, `.${randomUUID()}.previous.tmp`);
     try {
-      await mkdir(this.directory, { recursive: true });
-      await writeFile(temporary, JSON.stringify(session, null, 2), { flag: 'wx' });
+      await mkdir(this.directory, { recursive: true, mode: 0o700 });
+      await writeFile(temporary, JSON.stringify(session, null, 2), { flag: 'wx', mode: 0o600 });
       if (previous) {
-        await writeFile(backupTemporary, JSON.stringify(previous, null, 2), { flag: 'wx' });
+        await writeFile(backupTemporary, JSON.stringify(previous, null, 2), { flag: 'wx', mode: 0o600 });
         await rename(backupTemporary, this.path(session.id, '.previous.json'));
       }
       await rename(temporary, this.path(session.id));
