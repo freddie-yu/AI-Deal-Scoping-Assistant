@@ -43,6 +43,10 @@ export function createApp(repository: SessionRepository) {
   app.get('/api/sessions/:id', async (req, res) => { res.json(await commands.load(req.params.id)); });
   app.post('/api/sessions/:id/input', async (req, res) => { res.json(await scope.saveInput(req.params.id, req.body as unknown)); });
   app.post('/api/sessions/:id/analyze', async (req, res) => { res.json(await scope.analyze(req.params.id, req.body as unknown)); });
+  app.post('/api/sessions/:id/conflicts',async(req,res)=>{res.json(await scope.reportConflict(req.params.id,req.body as unknown));});
+  app.post('/api/sessions/:id/conflicts/:conflictId/resolve',async(req,res)=>{res.json(await scope.resolveConflict(req.params.id,req.params.conflictId,req.body as unknown));});
+  app.post('/api/sessions/:id/conflicts/:conflictId/dismiss',async(req,res)=>{res.json(await scope.dismissConflict(req.params.id,req.params.conflictId,req.body as unknown));});
+  app.post('/api/sessions/:id/sources/review',async(req,res)=>{res.json(await scope.reviewSources(req.params.id,req.body as unknown));});
   app.get('/api/sessions/:id/scope', async (req, res) => { res.json(await scope.readScope(req.params.id)); });
   app.patch('/api/sessions/:id/requirements/:itemId', async (req, res) => { res.json(await scope.editRequirement(req.params.id, req.params.itemId, req.body as unknown)); });
   app.post('/api/sessions/:id/requirements/:itemId/expected-users', async (req, res) => { res.json(await scope.changeExpectedUsers(req.params.id, req.params.itemId, req.body as unknown)); });

@@ -3,6 +3,7 @@ import { ids, text, revision, counter, Collections, InputRefSchema, NodeRefSchem
 import { SourceDocumentSchema, SourceSectionSchema, RequirementSchema, AssumptionSchema, ClarificationQuestionSchema } from './scope.js';
 import { ArtifactSchema, ArtifactSectionSchema } from './artifacts.js';
 import { ConfigurationSchema } from './configuration.js';
+import { SourceReconciliationSchema } from './reconciliation.js';
 import { ChangeSetSchema, ImpactResultSchema, QualityGateSchema, ExportReceiptSchema, ControlledChangeSchema } from './operations.js';
 export const OperationSchema = z.enum(['analyze', 'prd-scope', 'architecture', 'strategies', 'delivery', 'estimate', 'impact-explanation']);
 export const ValidatedRecordSchema = z.discriminatedUnion('kind', [
@@ -29,6 +30,7 @@ export const ScopingSessionSchema = z.object({
   activeSourceIds: z.array(ids.SourceDocument), collectionCounters: z.record(Collections, counter),
   documents: keyed(SourceDocumentSchema), sourceSections: keyed(SourceSectionSchema), requirements: keyed(RequirementSchema), assumptions: keyed(AssumptionSchema), questions: keyed(ClarificationQuestionSchema), artifacts: keyed(ArtifactSchema), artifactSections: keyed(ArtifactSectionSchema), generationRuns: keyed(GenerationRunSchema), configuration: ConfigurationSchema,
   scopeReviewFingerprint: text.nullable(),
+  sourceReconciliations: z.array(SourceReconciliationSchema).optional(),
   pendingChanges: z.array(ChangeSetSchema).optional(), lastImpact: ImpactResultSchema.optional(), gate: QualityGateSchema.optional(), exportReceipt: ExportReceiptSchema.optional(), exportReceipts: z.array(ExportReceiptSchema).optional(), controlledChange: ControlledChangeSchema.optional(),
 }).strict().superRefine((v, ctx) => {
   for (const name of Collections.options) {

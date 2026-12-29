@@ -1,20 +1,23 @@
 import type { ScopingSession } from '../domain/index.js';
+import { conflictBlockers, currentReconciliation } from './reconciliation.js';
 import { sourceHash } from '../ingestion/sources.js';
 import { validateRequirementEvidence } from '../validation/analysis.js';
 
 export function scopeFingerprint(s: ScopingSession): string {
   const records = (items: Record<string, { id: string; revision: number; lifecycle: string }>) => Object.values(items).sort((a, b) => a.id.localeCompare(b.id));
-  return sourceHash(JSON.stringify({ sources: [...s.activeSourceIds].sort().map(id => ({ id, hash: s.documents[id]?.hash })), requirements: records(s.requirements), assumptions: records(s.assumptions), questions: records(s.questions) }));
+  return sourceHash(JSON.stringify({ sources: [...s.activeSourceIds].sort().map(id => ({ id, hash: s.documents[id]?.hash })), requirements: records(s.requirements), assumptions: records(s.assumptions), questions: records(s.questions), ...(s.activeSourceIds.length>1?{reconciliation:currentReconciliation(s)??null}:{}) }));
 }
 export function scopeReadiness(s: ScopingSession) {
   const blockers: string[] = []; const warnings: string[] = [];
   const requirements = Object.values(s.requirements).filter(r => r.lifecycle === 'ACTIVE');
   if (!requirements.some(r => r.inclusion === 'INCLUDED')) blockers.push('Analyze and include at least one requirement.');
-  if (!s.activeSourceIds.length || s.activeSourceIds.some(id => !requirements.some(r => r.evidence.some(a => a.documentId === id)))) blockers.push('Analyze the current source version before scope approval.');
+  if (!s.activeSourceIds.length || (s.activeSourceIds.length===1 && s.activeSourceIds.some(id => !requirements.some(r => r.evidence.some(a => a.documentId === id))))) blockers.push('Analyze the current source version before scope approval.');
+  blockers.push(...conflictBlockers(s));
   for (const r of requirements) {
     if (r.review !== 'REVIEWED' || r.reviewedRevision !== r.revision) blockers.push(`${r.id}: review the current requirement revision.`);
     try { validateRequirementEvidence(s, r); } catch { blockers.push(`${r.id}: repair source provenance.`); }
     if (r.inclusion === 'INCLUDED') {
+      if(s.activeSourceIds.length>1&&r.evidence.some(a=>!s.activeSourceIds.includes(a.documentId)))blockers.push(r.id+': included requirement cites an inactive source version.');
       for (const id of r.dependencyIds) if (s.requirements[id]?.lifecycle !== 'ACTIVE' || s.requirements[id]?.inclusion !== 'INCLUDED') blockers.push(`${r.id}: dependency ${id} is retired, missing or excluded.`);
       for (const id of r.assumptionIds) if (s.assumptions[id]?.lifecycle !== 'ACTIVE') blockers.push(`${r.id}: assumption ${id} is unavailable.`);
     }

@@ -5,7 +5,10 @@ import { compatibilityStatus } from '../architecture/compatibility.js';
 
 export function groundingProblems(s: ScopingSession, section: ArtifactSection): string[] {
   const issues: string[] = [];
-  const excluded = section.payload.kind === 'Capability' && section.payload.inclusion === 'EXCLUDED' || section.payload.kind === 'Narrative' && section.payload.topic === 'EXCLUSIONS';
+  // A zero-quantity retained estimate is evidence of exclusion, not implementation.
+  const unit=section.payload.kind==='EstimateItem'?s.artifactSections[section.payload.unitId]?.payload:section.payload;
+  const zeroExcluded=unit?.kind==='EstimationUnit'&&unit.quantity.state==='KNOWN'&&unit.quantity.value===0&&unit.inclusion.state==='KNOWN'&&unit.inclusion.value==='EXCLUDED';
+  const excluded = zeroExcluded || section.payload.kind === 'Capability' && section.payload.inclusion === 'EXCLUDED' || section.payload.kind === 'Narrative' && section.payload.topic === 'EXCLUSIONS';
   const valid = (g: Grounding) => {
     const r = g.source.kind === 'Requirement' ? s.requirements[g.source.id] : s.assumptions[g.source.id];
     return r && r.lifecycle === 'ACTIVE' && r.review === 'REVIEWED' && r.reviewedRevision === r.revision && ('inclusion' in r ? excluded || r.inclusion === 'INCLUDED' : r.validation !== 'UNVALIDATED');
