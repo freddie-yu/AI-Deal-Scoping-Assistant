@@ -21,3 +21,8 @@ export const AnalysisProposalSchema = z.object({ kind: z.literal('Analysis'), re
   }).strict()),
 }).strict();
 export type AnalysisProposal = z.infer<typeof AnalysisProposalSchema>;
+
+// Single-document schema remains unchanged for archived evaluation replays.
+export const ConflictCandidateSchema = z.object({topic:text.max(300),claims:z.array(CitationSchema).min(2).max(8)}).strict();
+export const MultiDocumentAnalysisSchema = AnalysisProposalSchema.extend({conflicts:z.array(ConflictCandidateSchema).max(50)});
+export type MultiDocumentAnalysis=z.infer<typeof MultiDocumentAnalysisSchema>;

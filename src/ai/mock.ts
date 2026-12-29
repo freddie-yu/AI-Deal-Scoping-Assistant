@@ -14,7 +14,7 @@ export class MockAIProvider implements AIProvider {
   async generate(request: ProviderRequest): Promise<ProviderResult> {
     if (request.signal?.aborted) throw new ProviderError('MOCK request was cancelled.');
     if (request.boundedContext) return { output: mockRegeneration(request), metadata: { provider: 'MockAIProvider', mode: 'MOCK', fixtureVariant: 'phase4-selective' } };
-    if (Phase2OperationSchema.safeParse(request.operation).success && request.schemaVersion === '2' && request.requestedItemIds.length === 0) return { output: await mockDeliverables(structuredClone(request.context) as ScopingSession, Phase2OperationSchema.parse(request.operation)), metadata: { provider: 'MockAIProvider', mode: 'MOCK', fixtureVariant: 'phase2-seed' } };
+    if (Phase2OperationSchema.safeParse(request.operation).success && request.schemaVersion === '2' && request.requestedItemIds.length === 0) return { output: await mockDeliverables(structuredClone(request.context) as ScopingSession, Phase2OperationSchema.parse(request.operation)), metadata: request.context.providerMode === 'PILOT' ? {provider:'Reviewed-scope templates',mode:'DETERMINISTIC'} : { provider: 'MockAIProvider', mode: 'MOCK', fixtureVariant: 'phase2-seed' } };
     if (request.operation === 'analyze' && request.schemaVersion === '1' && request.fixtureVariant === 'scope' && request.requestedItemIds.length === 0) return this.analyze(request);
     if (request.operation !== 'analyze' || request.schemaVersion !== '1' || request.fixtureVariant !== 'foundation' || request.requestedItemIds.length > 0) throw new ProviderError();
     try {

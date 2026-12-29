@@ -33,7 +33,7 @@ export function renderPackage(s: ScopingSession) {
   const sections = composite.sections.map((part, i) => {
     let body: string;
     switch (i) {
-      case 0: body = e(s.context.customerName + ' — ' + s.context.opportunityName) + '\n\nMOCK: seeded MockAI responses; review, edits, impact, estimation, quality and export use live deterministic application logic. Arbitrary unrecorded analysis is not fabricated.\n\n' + render(part.sectionIds); break;
+      case 0: body = e(s.context.customerName + ' — ' + s.context.opportunityName) + (s.providerMode === 'PILOT' ? '\n\nPILOT: sanitized input; analysis method is recorded in generation history. Downstream AWS reference templates and estimates are reviewable drafts, not validated production design or commercial commitments.\n\n' + table(['Operation','Method','Provider / model'], Object.values(s.generationRuns).filter(r=>r.state === 'SUCCEEDED').map(r=>[r.operation,r.mode,[r.provider,r.model].filter(Boolean).join(' / ')])) + '\n\n' : '\n\nMOCK: seeded MockAI responses; review, edits, impact, estimation, quality and export use live deterministic application logic. Arbitrary unrecorded analysis is not fabricated.\n\n') + render(part.sectionIds); break;
       case 2: body = table(['Requirement', 'Description', 'Priority', 'Origin', 'Scope', 'Review', 'Measures / constraints'], requirements.map(r => [r.id,r.description,r.priority,r.origin,r.inclusion + (r.exclusionReason ? ': '+r.exclusionReason : ''),r.review,readable(r.measures) + '; ' + readable(r.technologyConstraints)])); break;
       case 6: {
         const components = accepted.filter(a => a.payload.kind === 'ArchitectureComponent');
@@ -60,7 +60,16 @@ export function renderPackage(s: ScopingSession) {
       case 16: body = render(part.sectionIds) + '\n' + table(['Item', 'Dependencies'], [...requirements.filter(r => r.dependencyIds.length).map(r => [r.id,r.dependencyIds]),...accepted.filter(a => a.dependencies?.length || a.payload.kind === 'Workstream').map(a => [a.id,a.payload.kind === 'Workstream' ? a.payload.predecessorRefs : a.dependencies])] ); break;
       case 17: body = table(['ID', 'Question', 'Criticality', 'State / review', 'Related items', 'Answer / basis'], questions.map(q => [q.id,q.question,q.criticality,q.status + ' / ' + q.review,q.related,q.answer ? q.answer.text + ': ' + q.answer.basis : 'UNRESOLVED — human input required'])) + '\n' + render(part.sectionIds); break;
       case 18: body = 'Eligible reviewed included requirements: ' + coverage.eligibleRequirementIds.length + '\n\n' + table(['Stage', 'Covered / eligible', 'Uncovered'], (['scope','design','delivery'] as const).map(k => [k,coverage.eligibleRequirementIds.length ? coverage[k].coveredIds.length + '/' + coverage.eligibleRequirementIds.length : 'N/A',coverage[k].uncoveredIds])) + '\nExcluded requirements:\n\n' + table(['ID','Reason'],coverage.excluded.map(r => [r.id,r.reason])); break;
-      case 19: body = trace(s, accepted); break;
+      case 19: body = trace(s, accepted);
+        if(s.sourceReconciliations?.length){
+          body+='\n\nCross-document reconciliation (historical runs retained; only current approved scope drives downstream):\n\n';
+          for(const row of s.sourceReconciliations){
+            body+=e(row.runId+' · '+row.sourceIds.map(id=>id+' v'+s.documents[id]!.version+' '+s.documents[id]!.title+' SHA-256 '+s.documents[id]!.hash).join('; '))+'\n\n';
+            body+=table(['Conflict','Source claims (exact)','Human decision','Reviewer / rationale'],row.conflicts.map(c=>[c.id+' '+c.topic,c.claims.map(a=>a.documentId+'/'+a.sectionId+' ['+a.start+','+a.end+'): '+a.excerpt).join('; '),c.decision?'Selected '+c.claims[c.decision.selectedIndex]!.documentId+' / '+c.claims[c.decision.selectedIndex]!.sectionId+' → '+c.decision.requirementId+'; excluded '+c.decision.excludedRequirementIds.join(', '):c.dismissal?'Human determined not a conflict':'UNRESOLVED',c.decision?c.decision.reviewer+' · '+c.decision.decidedAt+' · '+c.decision.rationale:c.dismissal?c.dismissal.reviewer+' · '+c.dismissal.decidedAt+' · '+c.dismissal.rationale:'Human adjudication required']));
+            body+='\n'+e(row.review?'Cross-source review: '+row.review.reviewer+' · '+row.review.reviewedAt+' · '+row.review.note:'Cross-source review not recorded.')+'\n\n';
+          }
+        }
+        break;
       case 20: {
         const change = s.controlledChange;
         if (!change) { body = 'No reviewed controlled change has occurred in this estimated session. N/A.\n'; break; }

@@ -36,7 +36,10 @@ export class EstimationCommands {
     const { expectedRevision } = parseCommand(command, input);
     return this.change(id, expectedRevision, source => {
       const demo = demoConfiguration();
-      for (const [key, value] of Object.entries(demo.entries)) if (!source.configuration.entries[key]) source.configuration.entries[key] = value;
+      for (const [key, value] of Object.entries(demo.entries)) if (!source.configuration.entries[key]) {
+        if (source.providerMode === 'PILOT' && (key.startsWith('rates.') || key === 'startDate' || key.startsWith('capacity.'))) setConfig(source, key, null, 'Pilot: provide reviewed commercial/calendar input; no demo values substituted.', false);
+        else source.configuration.entries[key] = value;
+      }
       for (const a of Object.values(source.artifactSections)) if (a.payload.kind === 'Workstream') {
         for (const [key, value] of [[`phaseMinimumDays.${a.payload.phaseKey}`, 2], [`wait.${a.payload.phaseKey}`, { low: 0, high: 0, unit: 'working-days' }]] as const) if (!source.configuration.entries[key]) setConfig(source, key, value, 'Proposed DEMO schedule assumption: minimum 2 days, no external wait; reviewer must validate.', false);
       }
@@ -51,7 +54,7 @@ export class EstimationCommands {
           const n = f.inputs[0]!.node;
           if (n.kind === 'CONFIGURATION') {
             const e = s.configuration.entries[n.key];
-            if (e?.kind === 'VALUE' && e.value.state === 'UNRESOLVED' && e.revision === 1) setConfig(s, n.key, i === 0, 'PROPOSED DEMO DRIVER ASSUMPTION: first flag true, other flags false. Not inferred customer facts; inspect and edit before accepting.', false);
+            if (s.providerMode !== 'PILOT' && e?.kind === 'VALUE' && e.value.state === 'UNRESOLVED' && e.revision === 1) setConfig(s, n.key, i === 0, 'PROPOSED DEMO DRIVER ASSUMPTION: first flag true, other flags false. Not inferred customer facts; inspect and edit before accepting.', false);
           }
         }
       }

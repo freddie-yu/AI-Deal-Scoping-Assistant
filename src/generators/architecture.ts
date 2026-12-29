@@ -21,7 +21,7 @@ export function generateArchitecture(s: ScopingSession): SectionCandidate[] {
     component('credentials', 'aws:secrets-manager', 'Integration credentials', integrations, 'Protect external API credentials; validate credential ownership and rotation procedures.');
     component('retry-queue', 'aws:sqs', 'Synchronization recovery', integrations, 'Isolate transient synchronization failures and route exhausted retries to operator review.', ['runtime']);
     for (const r of integrations) {
-      const name = r.description.includes('Salesforce') ? 'Salesforce' : r.description.includes('warehouse') ? 'Warehouse API' : 'Billing API';
+      const name = s.providerMode === 'PILOT' ? `External interface ${r.id} (confirm system name)` : r.description.includes('Salesforce') ? 'Salesforce' : r.description.includes('warehouse') ? 'Warehouse API' : 'Billing API';
       const section = component(`integration-${r.id.toLowerCase().replaceAll('_', '-')}`, 'aws:lambda', `${name} adapter`, [r], `Map and reconcile the ${name} interface required by ${r.id}; validate API access and contract.`, ['credentials', 'retry-queue']);
       if (section.payload.kind === 'ArchitectureComponent') section.payload.connections.push({ from: { kind: 'COMPONENT', sectionId: `local:${section.key}` }, to: { kind: 'EXTERNAL_SYSTEM', name, description: r.description, sources: [], requirementIds: [r.id] }, description: 'Authenticated API exchange; access pending validation' });
     }

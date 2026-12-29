@@ -11,8 +11,8 @@ import { generateDeliveryPlan } from './delivery.js';
 export async function mockDeliverables(s: ScopingSession, operation: Phase2Operation) {
   // Documented parameterization: review, priority, inclusion and provisional/confirmed
   // assumption state. Changed free-form requirement meaning is not a supported recording.
-  let supported = false;
-  for (const id of SeedIdSchema.options) {
+  let supported = s.providerMode === 'PILOT';
+  for (const id of s.providerMode === 'PILOT' ? [] : SeedIdSchema.options) {
     const seed = await loadSeed(id);
     if (s.activeSourceIds.length !== 1 || s.documents[s.activeSourceIds[0]!]!.text !== seed.input?.text) continue;
     const fixture = JSON.parse(await readFile(`seeds/${id}/mock-analysis.json`, 'utf8')) as { analysis: { requirements: { description: string; type: string; origin: string; measures?: object; technologyConstraints?: object }[]; assumptions: { statement: string }[] } };

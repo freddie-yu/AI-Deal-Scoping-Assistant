@@ -28,6 +28,7 @@ export class DeliverableCommands {
   async generateAffected(id: string, input: unknown) {
     const { expectedRevision } = parseCommand(z.object({ expectedRevision: z.number().int().positive() }).strict(), input);
     const snapshot = await this.repository.load(id); if (snapshot.revision !== expectedRevision) throw new ConflictError(); gate(snapshot);
+    if (snapshot.providerMode === 'PILOT') throw new ValidationError('Pilot scope changes require fresh proposals from the applicable workspace; selective seed regeneration is not supported.', ['scope']);
     const { operation, targets } = regenerationPlan(snapshot);
     const { context, inputs } = regenerationContext(snapshot, targets);
     const allowedTargets = targets.map(a => ({ kind: 'ArtifactSection' as const, id: a.id }));
@@ -35,7 +36,7 @@ export class DeliverableCommands {
       configurationGate(snapshot, inputs);
       await validateRegenerationFixture(snapshot);
       const response = await this.provider.generate({ operation, context: {} as ScopingSession, boundedContext: context, schemaVersion: '2', requestedItemIds: allowedTargets, fixtureVariant: 'phase4-selective' });
-      if (response.metadata.mode !== 'MOCK') throw new ValidationError('Only MOCK generation is enabled.', ['providerMode']);
+      if (response.metadata.mode !== 'MOCK') throw new ValidationError('Unexpected generation mode.', ['providerMode']);
       const result = await validateProposal(response, phase2Schemas[operation]);
       const keys = new Set(targets.map(a => a.sectionKey));
       if (result.proposal.sections.length !== targets.length || result.proposal.sections.some(c => !keys.delete(`${c.artifactKind}:${c.key}`)) || keys.size) throw new ValidationError('Provider response exceeds or omits the allowed target boundary.', ['targets']);
@@ -83,7 +84,7 @@ export class DeliverableCommands {
     const inputs = [...scopeInputs(snapshot), ...accepted.map(artifactInput), ...resourceInputs()];
     try {
       const response = await this.provider.generate({ operation, context, schemaVersion: '2', requestedItemIds: [], fixtureVariant: 'phase2-seed' });
-      if (response.metadata.mode !== 'MOCK') throw new ValidationError('Only MOCK generation is enabled.', ['providerMode']);
+      if (response.metadata.mode !== (snapshot.providerMode === 'PILOT' ? 'DETERMINISTIC' : 'MOCK')) throw new ValidationError('Unexpected generation mode.', ['providerMode']);
       const result = await validateProposal(response, phase2Schemas[operation]);
       return await this.repository.operational(id, expectedRevision, current => {
         gate(current);
@@ -100,7 +101,7 @@ export class DeliverableCommands {
           const old = current.artifactSections[a.id];
           return old ? { action: 'UPDATE', target: { kind: 'ArtifactSection', id: a.id }, expectedRevision: old.revision, candidate: { kind: 'ArtifactSection', record: a } } : { action: 'CREATE', target: { kind: 'ArtifactSection', id: a.id }, candidate: { kind: 'ArtifactSection', record: a } };
         });
-        current.generationRuns[runId] = { id: runId, operation, mode: 'MOCK', provider: result.metadata.provider, fixtureVariant: result.metadata.fixtureVariant, schemaVersion: '2', baseSessionRevision: expectedRevision, acceptanceRevision: expectedRevision, scopeFingerprint: scopeFingerprint(current), inputs, allowedTargets: proposals.map(p => p.target), createWithin: [...new Set(sections.map(a => a.artifactId))].map(artifactId => ({ kind: 'Artifact', id: artifactId })), state: 'SUCCEEDED', acceptance: 'PENDING', decisions: {}, proposals };
+        current.generationRuns[runId] = { id: runId, operation, mode: result.metadata.mode, provider: result.metadata.provider, fixtureVariant: result.metadata.fixtureVariant, schemaVersion: '2', baseSessionRevision: expectedRevision, acceptanceRevision: expectedRevision, scopeFingerprint: scopeFingerprint(current), inputs, allowedTargets: proposals.map(p => p.target), createWithin: [...new Set(sections.map(a => a.artifactId))].map(artifactId => ({ kind: 'Artifact', id: artifactId })), state: 'SUCCEEDED', acceptance: 'PENDING', decisions: {}, proposals };
         current.collectionCounters.generationRuns++;
         delete current.gate; delete current.exportReceipt;
       });
@@ -109,7 +110,7 @@ export class DeliverableCommands {
       // A failed operation retains only actionable diagnostics, never usable candidates.
       await this.repository.operational(id, expectedRevision, s => {
         const runId = allocateId(s, 'RUN');
-        s.generationRuns[runId] = { id: runId, operation, mode: 'MOCK', schemaVersion: '2', baseSessionRevision: expectedRevision, inputs, allowedTargets: [], createWithin: [], state: 'FAILED', acceptance: 'REJECTED', proposals: [], error: { code: error instanceof ValidationError ? error.code : 'PROVIDER_ERROR', message: error instanceof Error ? error.message : 'Generation failed.', paths: error instanceof ValidationError ? error.paths : [] } };
+        s.generationRuns[runId] = { id: runId, operation, mode: s.providerMode === 'PILOT' ? 'DETERMINISTIC' : 'MOCK', schemaVersion: '2', baseSessionRevision: expectedRevision, inputs, allowedTargets: [], createWithin: [], state: 'FAILED', acceptance: 'REJECTED', proposals: [], error: { code: error instanceof ValidationError ? error.code : 'PROVIDER_ERROR', message: error instanceof Error ? error.message : 'Generation failed.', paths: error instanceof ValidationError ? error.paths : [] } };
         s.collectionCounters.generationRuns++;
       });
       throw error;
@@ -141,7 +142,7 @@ export class DeliverableCommands {
       const id = keys.get(c.key)!; const old = s.artifactSections[id];
       const grounding = [...c.requirementIds.map(id => ({ source: { kind: 'Requirement' as const, id }, reviewedRevision: s.requirements[id]?.revision ?? 1, rationale: c.rationale })), ...c.assumptionIds.map(id => ({ source: { kind: 'Assumption' as const, id }, reviewedRevision: s.assumptions[id]?.revision ?? 1, rationale: c.rationale }))];
       const payload = c.payload.kind === 'Narrative' ? { ...c.payload, paragraphs: c.payload.paragraphs.map(p => ({ ...p, anchors: [], grounding })) } : c.payload;
-      const a = parseCommand(ArtifactSectionSchema, { id, artifactId: artifacts.get(c.key)!, sectionKey: `${c.artifactKind}:${c.key}`, title: c.title, origin: c.origin, payload: bind(payload), grounding, inputs: inputs.filter(i => i.node.kind !== 'ArtifactSection'), revision: (old?.revision ?? 0) + 1, lifecycle: 'ACTIVE', review: 'PROPOSED', freshness: 'CURRENT', staleCauses: [], lastChangedBy: 'MOCK', generationRunId: runId, technologyChoices: c.technologyChoices, dependencies: bind(c.dependencies), applicability: c.applicability });
+      const a = parseCommand(ArtifactSectionSchema, { id, artifactId: artifacts.get(c.key)!, sectionKey: `${c.artifactKind}:${c.key}`, title: c.title, origin: c.origin, payload: bind(payload), grounding, inputs: inputs.filter(i => i.node.kind !== 'ArtifactSection'), revision: (old?.revision ?? 0) + 1, lifecycle: 'ACTIVE', review: 'PROPOSED', freshness: 'CURRENT', staleCauses: [], lastChangedBy: s.providerMode === 'PILOT' ? 'ENGINE' : 'MOCK', generationRunId: runId, technologyChoices: c.technologyChoices, dependencies: bind(c.dependencies), applicability: c.applicability });
       a.inputs = sectionInputs(s, a);
       return a;
     });

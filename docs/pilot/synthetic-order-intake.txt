@@ -1,0 +1,12 @@
+# Synthetic pilot P01 — order exception discovery
+BR | HIGH | Reduce manual follow-up for order exceptions.
+FR | HIGH | Operators review failed order status updates and record the reason.
+FR | MEDIUM | A supervisor confirms each exception closure.
+INT | HIGH | Exchange order status with an existing inventory API.
+DATA | HIGH | Record an order alias, status, exception category and timestamps.
+SEC | HIGH | Limit access to assigned operators and supervisors.
+NFR | MEDIUM | Provide a visible recovery state for failed synchronization.
+Q | HIGH | Which system is authoritative for the order status?
+Q | HIGH | What are the agreed retry limits and the API access conditions?
+Q | MEDIUM | What are the arrival rate, service availability target and retention policy?
+ASM | MEDIUM | The pilot will use synthetic records until the business owner approves a sanitized case.

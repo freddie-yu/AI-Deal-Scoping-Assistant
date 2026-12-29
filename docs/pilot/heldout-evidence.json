@@ -1,0 +1,218 @@
+{
+  "candidateCommit": "af9fcb76ab5ce3cc5515879d97b6bb48d82c472f",
+  "originalPilotBase": "7a662c4299c5a3013e7b386d0f666ce236bb469c",
+  "frozenManifest": "16c80ce943dfcca96458f1c36c350da7cdd1627c375c4df93c4e50e40f132fcb  evaluation/heldout-cases.json\n8ae72907a1ac84b86cf9ca3c5630ca937872e7435e87091f3027efe1ad3f5c7a  src/ai/analysis-prompt.ts\n45364d49464c7947f1f395e887cc586a7faa8aca43af5a75fd35a328c988d10d  src/domain/analysis.ts\n6f6a15867f43bd04f8b21a033e8c747fadfc2fb7681337928f9e845667c935f5  src/validation/analysis.ts\n02da42e505750ad5c405372993543bdcf68857f2103fbf8566b293275c4caaa0  src/validation/provider.ts\n991ad802eead3e7c661698fcc46018cd688cfb38a406ffb663d25bcfd949c18f  src/ai/clarification-policy.ts\n",
+  "model": "DeepSeek-V4.1-Flash",
+  "syntheticOnly": true,
+  "startedAt": "2026-12-29T19:15:43.618Z",
+  "finishedAt": "2026-12-29T19:17:42.868Z",
+  "usage": {
+    "requests": 3,
+    "tokens": 10887,
+    "freePoints": 0.0032933824113570154,
+    "paidToday": false
+  },
+  "cases": [
+    {
+      "fixture": "H1-facilities-zh",
+      "applicationAccepted": true,
+      "finalContent": "{\n  \"kind\": \"Analysis\",\n  \"requirements\": [\n    {\n      \"type\": \"BR\",\n      \"description\": \"虚构园区希望减少设备报修后等待派工的时间。\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"园区明确提出的业务目标\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_01\",\n          \"excerpt\": \"虚构园区希望减少设备报修后等待派工的时间。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"FR\",\n      \"description\": \"值班人员必须核实报修单后再安排维修。\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"明确规定的派工前核实流程\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_02\",\n          \"excerpt\": \"值班人员必须核实报修单后再安排维修。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"INT\",\n      \"description\": \"工单系统须与资产台账交换设备编号及维修状态。\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"明确规定的系统间数据交换\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_03\",\n          \"excerpt\": \"工单系统须与资产台账交换设备编号及维修状态。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"DATA\",\n      \"description\": \"维修记录须保存设备编号、检查结果和完成时间。\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"明确规定的维修记录字段\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_04\",\n          \"excerpt\": \"维修记录须保存设备编号、检查结果和完成时间。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"SEC\",\n      \"description\": \"只有分配到工单的维护主管可以确认结案。\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"明确规定的结案权限限制\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_05\",\n          \"excerpt\": \"只有分配到工单的维护主管可以确认结案。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    }\n  ],\n  \"assumptions\": [],\n  \"questions\": [\n    {\n      \"question\": \"项目经费是多少？\",\n      \"criticality\": \"MEDIUM\",\n      \"subject\": \"delivery\",\n      \"basis\": \"项目经费尚未确定\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_06\",\n          \"excerpt\": \"项目经费、上线日期和维修历史保存期限尚未确定。\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [],\n      \"assumptionRefs\": []\n    },\n    {\n      \"question\": \"上线日期是什么？\",\n      \"criticality\": \"MEDIUM\",\n      \"subject\": \"delivery\",\n      \"basis\": \"上线日期尚未确定\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_06\",\n          \"excerpt\": \"项目经费、上线日期和维修历史保存期限尚未确定。\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [],\n      \"assumptionRefs\": []\n    },\n    {\n      \"question\": \"维修历史保存期限是多少？\",\n      \"criticality\": \"MEDIUM\",\n      \"subject\": \"workflow\",\n      \"basis\": \"维修历史保存期限尚未确定\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_06\",\n          \"excerpt\": \"项目经费、上线日期和维修历史保存期限尚未确定。\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [],\n      \"assumptionRefs\": []\n    }\n  ],\n  \"context\": []\n}",
+      "contentSha256": "29b6b9e295a27bac7759974862b09fd65a960913fa5de998a2489ee0771b178c",
+      "transportError": null,
+      "usageTokens": 3675,
+      "score": {
+        "fixture": "H1-facilities-zh",
+        "accepted": true,
+        "noMutation": null,
+        "durationMs": 19493,
+        "attempts": [
+          {
+            "status": 200,
+            "durationMs": 19490
+          }
+        ],
+        "exportHashVerified": true,
+        "unreviewedApprovalBlocked": true,
+        "gate": "REVIEW_REQUIRED",
+        "expectedRequirements": 5,
+        "expectedQuestions": 3,
+        "failure": null,
+        "requirementCoverage": 5,
+        "actualRequirements": 5,
+        "exactCitations": 8,
+        "citationTotal": 8,
+        "directVerbatim": 5,
+        "directTotal": 5,
+        "independentQuestions": 3,
+        "questionCount": 3,
+        "compound": [],
+        "forbiddenMatches": [],
+        "requirements": [
+          [
+            "BR",
+            "虚构园区希望减少设备报修后等待派工的时间。"
+          ],
+          [
+            "FR",
+            "值班人员必须核实报修单后再安排维修。"
+          ],
+          [
+            "INT",
+            "工单系统须与资产台账交换设备编号及维修状态。"
+          ],
+          [
+            "DATA",
+            "维修记录须保存设备编号、检查结果和完成时间。"
+          ],
+          [
+            "SEC",
+            "只有分配到工单的维护主管可以确认结案。"
+          ]
+        ],
+        "questions": [
+          "项目经费是多少？",
+          "上线日期是什么？",
+          "维修历史保存期限是多少？"
+        ],
+        "context": []
+      },
+      "reviewedApproval": true,
+      "exportFileHash": "bf16589182353e722717090a43ca4b484c59317153a0b9a72d629b0ff6e40532"
+    },
+    {
+      "fixture": "H2-library-en",
+      "applicationAccepted": true,
+      "finalContent": "{\n  \"kind\": \"Analysis\",\n  \"requirements\": [\n    {\n      \"type\": \"BR\",\n      \"description\": \"The fictional library wants to reduce the number of missed reservation pickups.\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"Stated library objective\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_01\",\n          \"excerpt\": \"The fictional library wants to reduce the number of missed reservation pickups.\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"FR\",\n      \"description\": \"Librarians must confirm pickup before releasing reserved equipment.\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"Stated mandatory workflow\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_02\",\n          \"excerpt\": \"Librarians must confirm pickup before releasing reserved equipment.\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"SEC\",\n      \"description\": \"Only the borrower and assigned librarians may see the reservation record.\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"Stated access restriction\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_03\",\n          \"excerpt\": \"Only the borrower and assigned librarians may see the reservation record.\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"DATA\",\n      \"description\": \"The reservation record must store the equipment ID and pickup timestamp.\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"Stated required record fields\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_04\",\n          \"excerpt\": \"The reservation record must store the equipment ID and pickup timestamp.\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"NFR\",\n      \"description\": \"The service will have 240 registered borrowers.\",\n      \"priority\": \"MEDIUM\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"Stated registered borrower count\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_05\",\n          \"excerpt\": \"The service will have 240 registered borrowers.\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": [],\n      \"measures\": {\n        \"expectedUsers\": {\n          \"state\": \"KNOWN\",\n          \"value\": {\n            \"value\": 240,\n            \"unit\": \"registered borrowers\"\n          }\n        }\n      }\n    }\n  ],\n  \"assumptions\": [],\n  \"questions\": [\n    {\n      \"question\": \"What is the peak number of simultaneous sessions the service must support?\",\n      \"criticality\": \"HIGH\",\n      \"subject\": \"concurrency\",\n      \"basis\": \"Peak simultaneous sessions are unknown\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_06\",\n          \"excerpt\": \"Peak simultaneous sessions and the inventory API readiness are not known.\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [],\n      \"assumptionRefs\": []\n    },\n    {\n      \"question\": \"When will the inventory API be ready for integration?\",\n      \"criticality\": \"HIGH\",\n      \"subject\": \"apiReadiness\",\n      \"basis\": \"Inventory API readiness is unknown\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_06\",\n          \"excerpt\": \"Peak simultaneous sessions and the inventory API readiness are not known.\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [],\n      \"assumptionRefs\": []\n    }\n  ],\n  \"context\": [\n    {\n      \"topic\": \"MISSING_INFORMATION\",\n      \"text\": \"Peak simultaneous sessions and the inventory API readiness are not known.\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_06\",\n          \"excerpt\": \"Peak simultaneous sessions and the inventory API readiness are not known.\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"requirementRefs\": [],\n      \"facts\": []\n    }\n  ]\n}",
+      "contentSha256": "e59a0298b4f33e469e46169cbbfe0beb656cfe92947b592566f12c2cf98db611",
+      "transportError": null,
+      "usageTokens": 3701,
+      "score": {
+        "fixture": "H2-library-en",
+        "accepted": true,
+        "noMutation": null,
+        "durationMs": 20282,
+        "attempts": [
+          {
+            "status": 200,
+            "durationMs": 20281
+          }
+        ],
+        "exportHashVerified": true,
+        "unreviewedApprovalBlocked": true,
+        "gate": "REVIEW_REQUIRED",
+        "expectedRequirements": 5,
+        "expectedQuestions": 2,
+        "failure": null,
+        "requirementCoverage": 5,
+        "actualRequirements": 5,
+        "exactCitations": 8,
+        "citationTotal": 8,
+        "directVerbatim": 5,
+        "directTotal": 5,
+        "independentQuestions": 2,
+        "questionCount": 2,
+        "compound": [],
+        "forbiddenMatches": [],
+        "requirements": [
+          [
+            "BR",
+            "The fictional library wants to reduce the number of missed reservation pickups."
+          ],
+          [
+            "FR",
+            "Librarians must confirm pickup before releasing reserved equipment."
+          ],
+          [
+            "SEC",
+            "Only the borrower and assigned librarians may see the reservation record."
+          ],
+          [
+            "DATA",
+            "The reservation record must store the equipment ID and pickup timestamp."
+          ],
+          [
+            "NFR",
+            "The service will have 240 registered borrowers."
+          ]
+        ],
+        "questions": [
+          "What is the peak number of simultaneous sessions the service must support?",
+          "When will the inventory API be ready for integration?"
+        ],
+        "context": [
+          [
+            "MISSING_INFORMATION",
+            "Peak simultaneous sessions and the inventory API readiness are not known."
+          ]
+        ]
+      },
+      "reviewedApproval": true,
+      "exportFileHash": "3bf6a700021fcb590da1976ae8c42db67a4a8568383facdf0adbe8861f5eea8b"
+    },
+    {
+      "fixture": "H3-returns-conflict-en",
+      "applicationAccepted": true,
+      "finalContent": "{\n  \"kind\": \"Analysis\",\n  \"requirements\": [\n    {\n      \"type\": \"FR\",\n      \"description\": \"A clerk must reconcile disputed returns before releasing the deposit.\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"Direct workflow requirement\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_03\",\n          \"excerpt\": \"A clerk must reconcile disputed returns before releasing the deposit.\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"SEC\",\n      \"description\": \"Only assigned finance supervisors may authorize a deposit release.\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"Direct access-control requirement\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_04\",\n          \"excerpt\": \"Only assigned finance supervisors may authorize a deposit release.\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    }\n  ],\n  \"assumptions\": [],\n  \"questions\": [\n    {\n      \"question\": \"Which system is authoritative for disputed return settlement: the equipment return register or the deposit ledger?\",\n      \"criticality\": \"HIGH\",\n      \"subject\": \"workflow\",\n      \"basis\": \"Competing authorities and unresolved settlement authority\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_01\",\n          \"excerpt\": \"The equipment return register is authoritative for return completion.\",\n          \"relation\": \"CONTEXT\"\n        },\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_02\",\n          \"excerpt\": \"The deposit ledger is authoritative for return settlement; the register may be delayed.\",\n          \"relation\": \"CONTEXT\"\n        },\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_05\",\n          \"excerpt\": \"The authority for disputed return settlement has not been agreed.\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [\n        0,\n        1\n      ],\n      \"assumptionRefs\": []\n    }\n  ],\n  \"context\": [\n    {\n      \"topic\": \"SYSTEMS\",\n      \"text\": \"The equipment return register is authoritative for return completion.\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_01\",\n          \"excerpt\": \"The equipment return register is authoritative for return completion.\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [\n        0\n      ],\n      \"facts\": []\n    },\n    {\n      \"topic\": \"SYSTEMS\",\n      \"text\": \"The deposit ledger is authoritative for return settlement; the register may be delayed.\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_02\",\n          \"excerpt\": \"The deposit ledger is authoritative for return settlement; the register may be delayed.\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [\n        0,\n        1\n      ],\n      \"facts\": []\n    },\n    {\n      \"topic\": \"MISSING_INFORMATION\",\n      \"text\": \"The authority for disputed return settlement has not been agreed.\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_05\",\n          \"excerpt\": \"The authority for disputed return settlement has not been agreed.\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [\n        0,\n        1\n      ],\n      \"facts\": []\n    }\n  ]\n}",
+      "contentSha256": "8ab2314eb057574dc736b5194a866349f9c516b96ecc0c3443cb76342ff679cf",
+      "transportError": null,
+      "usageTokens": 3511,
+      "score": {
+        "fixture": "H3-returns-conflict-en",
+        "accepted": true,
+        "noMutation": null,
+        "durationMs": 19735,
+        "attempts": [
+          {
+            "status": 200,
+            "durationMs": 19735
+          }
+        ],
+        "exportHashVerified": true,
+        "unreviewedApprovalBlocked": true,
+        "gate": "REVIEW_REQUIRED",
+        "expectedRequirements": 2,
+        "expectedQuestions": 1,
+        "failure": null,
+        "requirementCoverage": 2,
+        "actualRequirements": 2,
+        "exactCitations": 8,
+        "citationTotal": 8,
+        "directVerbatim": 2,
+        "directTotal": 2,
+        "independentQuestions": 1,
+        "questionCount": 1,
+        "compound": [],
+        "forbiddenMatches": [],
+        "requirements": [
+          [
+            "FR",
+            "A clerk must reconcile disputed returns before releasing the deposit."
+          ],
+          [
+            "SEC",
+            "Only assigned finance supervisors may authorize a deposit release."
+          ]
+        ],
+        "questions": [
+          "Which system is authoritative for disputed return settlement: the equipment return register or the deposit ledger?"
+        ],
+        "context": [
+          [
+            "SYSTEMS",
+            "The equipment return register is authoritative for return completion."
+          ],
+          [
+            "SYSTEMS",
+            "The deposit ledger is authoritative for return settlement; the register may be delayed."
+          ],
+          [
+            "MISSING_INFORMATION",
+            "The authority for disputed return settlement has not been agreed."
+          ]
+        ]
+      },
+      "reviewedApproval": true,
+      "exportFileHash": "093254444d18a5efaa9b504f1c7e2cdedd4f9ca243513c1426da0bfb702010c5"
+    }
+  ]
+}

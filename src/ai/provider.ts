@@ -16,6 +16,6 @@ export interface ProviderRequest {
 }
 export interface ProviderResult {
   output: unknown;
-  metadata: { provider: string; mode: 'MOCK' | 'LIVE'; model?: string; fixtureVariant?: string };
+  metadata: { provider: string; mode: 'MOCK' | 'LIVE' | 'DETERMINISTIC'; model?: string; fixtureVariant?: string };
 }
 export interface AIProvider { generate(request: ProviderRequest): Promise<ProviderResult>; }

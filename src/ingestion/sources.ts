@@ -21,14 +21,20 @@ export function sectionRanges(text: string): Omit<SourceSection, 'id' | 'documen
   }
   return sections;
 }
-export function addSource(session: ScopingSession, input: { title: string; text: string; inputKind: 'PASTED_TEXT' | 'PASTED_MARKDOWN' }): SourceDocument {
-  const previous = session.documents[session.activeSourceIds[0] ?? ''];
+export function addSource(session: ScopingSession, input: { title: string; text: string; inputKind: 'PASTED_TEXT' | 'PASTED_MARKDOWN' }, action: 'APPEND'|'REPLACE'='REPLACE', replaceDocumentId?:string): SourceDocument {
+  if(action==='APPEND' && replaceDocumentId)throw new ValidationError('Append cannot replace a document.', ['replaceDocumentId']);
+  if(action==='APPEND' && session.activeSourceIds.length>=12)throw new ValidationError('At most 12 active documents in this pilot.', ['sourceAction']);
+  if(action==='REPLACE' && session.activeSourceIds.length>1 && !replaceDocumentId)throw new ValidationError('Select the exact document to replace.', ['replaceDocumentId']);
+  if(replaceDocumentId && !session.activeSourceIds.includes(replaceDocumentId))throw new ValidationError('Select an active document to replace.', ['replaceDocumentId']);
+  const previous = action==='REPLACE'?session.documents[replaceDocumentId??session.activeSourceIds[0]??'']:undefined;
+  const retained=session.activeSourceIds.filter(id=>id!==previous?.id);
+  if(retained.reduce((n,id)=>n+session.documents[id]!.text.length,0)+input.text.length>120000)throw new ValidationError('Combined active source text exceeds 120,000 characters.', ['text']);
   const id = allocateId(session, 'DOC');
   const sections = sectionRanges(input.text).map(range => ({ ...range, id: allocateId(session, 'SRC'), documentId: id }));
   const document: SourceDocument = { ...input, id, version: previous ? previous.version + 1 : 1, hash: sourceHash(input.text), sectionIds: sections.map(s => s.id), ...(previous ? { supersedesId: previous.id } : {}) };
   session.documents[id] = document;
   for (const section of sections) session.sourceSections[section.id] = section;
-  session.activeSourceIds = [id];
+  session.activeSourceIds = previous?session.activeSourceIds.map(old=>old===previous.id?id:old):[...session.activeSourceIds,id];
   session.collectionCounters.documents++; session.collectionCounters.sourceSections++;
   // Replacing evidence changes review eligibility, never old offsets or downstream payloads.
   for (const record of [...Object.values(session.requirements), ...Object.values(session.assumptions), ...Object.values(session.questions)]) {

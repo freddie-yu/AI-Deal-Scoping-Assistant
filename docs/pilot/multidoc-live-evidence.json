@@ -1,0 +1,307 @@
+{
+  "fixture": [
+    {
+      "title": "Synthetic Sales interview",
+      "text": "虚构零售商希望减少订单状态争议造成的重复核对。\n销售部门称 ERP 是发货状态的唯一权威来源。\n客服必须在通知顾客前复核有争议的发货状态。"
+    },
+    {
+      "title": "Synthetic Warehouse interview",
+      "text": "仓储部门称 WMS 是发货状态的唯一权威来源，ERP 可能延迟。\n仅分配到异常的主管可以批准处理。\n尚未确认哪个系统是争议发货状态的权威来源。"
+    }
+  ],
+  "model": "DeepSeek-V4.1-Flash",
+  "startedAt": "2026-12-29T22:11:04.650Z",
+  "finishedAt": "2026-12-29T22:11:55.438Z",
+  "activeSourceIds": [
+    "DOC_01",
+    "DOC_02"
+  ],
+  "attempts": [
+    {
+      "status": 200,
+      "durationMs": 14454
+    }
+  ],
+  "durationMs": 14454,
+  "httpStatus": 200,
+  "finalContent": "{\n  \"kind\": \"Analysis\",\n  \"requirements\": [\n    {\n      \"type\": \"BR\",\n      \"description\": \"虚构零售商希望减少订单状态争议造成的重复核对。\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"直接陈述业务目标\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_01\",\n          \"excerpt\": \"虚构零售商希望减少订单状态争议造成的重复核对。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"FR\",\n      \"description\": \"客服必须在通知顾客前复核有争议的发货状态。\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"直接陈述人工复核动作\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_03\",\n          \"excerpt\": \"客服必须在通知顾客前复核有争议的发货状态。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    },\n    {\n      \"type\": \"SEC\",\n      \"description\": \"仅分配到异常的主管可以批准处理。\",\n      \"priority\": \"HIGH\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"basis\": \"直接陈述访问授权限制\",\n      \"evidence\": [\n        {\n          \"documentId\": \"DOC_02\",\n          \"sectionId\": \"SRC_05\",\n          \"excerpt\": \"仅分配到异常的主管可以批准处理。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"dependencyRefs\": [],\n      \"assumptionRefs\": [],\n      \"questionRefs\": []\n    }\n  ],\n  \"assumptions\": [],\n  \"questions\": [\n    {\n      \"question\": \"争议发货状态应以 ERP 还是 WMS 作为唯一权威来源？\",\n      \"criticality\": \"HIGH\",\n      \"subject\": \"workflow\",\n      \"basis\": \"两部门对权威来源说法冲突\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_02\",\n          \"excerpt\": \"销售部门称 ERP 是发货状态的唯一权威来源。\",\n          \"relation\": \"CONTEXT\"\n        },\n        {\n          \"documentId\": \"DOC_02\",\n          \"sectionId\": \"SRC_04\",\n          \"excerpt\": \"仓储部门称 WMS 是发货状态的唯一权威来源，ERP 可能延迟。\",\n          \"relation\": \"CONTEXT\"\n        },\n        {\n          \"documentId\": \"DOC_02\",\n          \"sectionId\": \"SRC_06\",\n          \"excerpt\": \"尚未确认哪个系统是争议发货状态的权威来源。\",\n          \"relation\": \"CONTEXT\"\n        }\n      ],\n      \"requirementRefs\": [\n        1\n      ],\n      \"assumptionRefs\": []\n    }\n  ],\n  \"context\": [\n    {\n      \"topic\": \"SYSTEMS\",\n      \"text\": \"销售部门称 ERP 是发货状态的唯一权威来源。\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_02\",\n          \"excerpt\": \"销售部门称 ERP 是发货状态的唯一权威来源。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"requirementRefs\": [\n        1\n      ],\n      \"facts\": []\n    },\n    {\n      \"topic\": \"SYSTEMS\",\n      \"text\": \"仓储部门称 WMS 是发货状态的唯一权威来源，ERP 可能延迟。\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_02\",\n          \"sectionId\": \"SRC_04\",\n          \"excerpt\": \"仓储部门称 WMS 是发货状态的唯一权威来源，ERP 可能延迟。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"requirementRefs\": [\n        1\n      ],\n      \"facts\": []\n    },\n    {\n      \"topic\": \"MISSING_INFORMATION\",\n      \"text\": \"尚未确认哪个系统是争议发货状态的权威来源。\",\n      \"origin\": \"CUSTOMER_STATED\",\n      \"sources\": [\n        {\n          \"documentId\": \"DOC_02\",\n          \"sectionId\": \"SRC_06\",\n          \"excerpt\": \"尚未确认哪个系统是争议发货状态的权威来源。\",\n          \"relation\": \"DIRECT\"\n        }\n      ],\n      \"requirementRefs\": [\n        1\n      ],\n      \"facts\": []\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"topic\": \"争议发货状态的唯一权威来源\",\n      \"claims\": [\n        {\n          \"documentId\": \"DOC_01\",\n          \"sectionId\": \"SRC_02\",\n          \"excerpt\": \"销售部门称 ERP 是发货状态的唯一权威来源。\",\n          \"relation\": \"CONTEXT\"\n        },\n        {\n          \"documentId\": \"DOC_02\",\n          \"sectionId\": \"SRC_04\",\n          \"excerpt\": \"仓储部门称 WMS 是发货状态的唯一权威来源，ERP 可能延迟。\",\n          \"relation\": \"CONTEXT\"\n        }\n      ]\n    }\n  ]\n}",
+  "accepted": true,
+  "scopeBefore": {
+    "requirements": [
+      {
+        "revision": 1,
+        "lifecycle": "ACTIVE",
+        "review": "DRAFT",
+        "lastChangedBy": "AI",
+        "generationRunId": "RUN_01",
+        "id": "BR_01",
+        "displayId": "BR_01",
+        "type": "BR",
+        "description": "虚构零售商希望减少订单状态争议造成的重复核对。",
+        "basis": "直接陈述业务目标",
+        "priority": "HIGH",
+        "origin": "CUSTOMER_STATED",
+        "evidence": [
+          {
+            "documentId": "DOC_01",
+            "sectionId": "SRC_01",
+            "start": 0,
+            "end": 23,
+            "excerpt": "虚构零售商希望减少订单状态争议造成的重复核对。",
+            "relation": "DIRECT"
+          }
+        ],
+        "inclusion": "INCLUDED",
+        "dependencyIds": [],
+        "assumptionIds": [],
+        "questionIds": []
+      },
+      {
+        "revision": 1,
+        "lifecycle": "ACTIVE",
+        "review": "DRAFT",
+        "lastChangedBy": "AI",
+        "generationRunId": "RUN_01",
+        "id": "FR_01",
+        "displayId": "FR_01",
+        "type": "FR",
+        "description": "客服必须在通知顾客前复核有争议的发货状态。",
+        "basis": "直接陈述人工复核动作",
+        "priority": "HIGH",
+        "origin": "CUSTOMER_STATED",
+        "evidence": [
+          {
+            "documentId": "DOC_01",
+            "sectionId": "SRC_03",
+            "start": 48,
+            "end": 69,
+            "excerpt": "客服必须在通知顾客前复核有争议的发货状态。",
+            "relation": "DIRECT"
+          }
+        ],
+        "inclusion": "INCLUDED",
+        "dependencyIds": [],
+        "assumptionIds": [],
+        "questionIds": []
+      },
+      {
+        "revision": 1,
+        "lifecycle": "ACTIVE",
+        "review": "DRAFT",
+        "lastChangedBy": "AI",
+        "generationRunId": "RUN_01",
+        "id": "SEC_01",
+        "displayId": "SEC_01",
+        "type": "SEC",
+        "description": "仅分配到异常的主管可以批准处理。",
+        "basis": "直接陈述访问授权限制",
+        "priority": "HIGH",
+        "origin": "CUSTOMER_STATED",
+        "evidence": [
+          {
+            "documentId": "DOC_02",
+            "sectionId": "SRC_05",
+            "start": 33,
+            "end": 49,
+            "excerpt": "仅分配到异常的主管可以批准处理。",
+            "relation": "DIRECT"
+          }
+        ],
+        "inclusion": "INCLUDED",
+        "dependencyIds": [],
+        "assumptionIds": [],
+        "questionIds": []
+      }
+    ],
+    "questions": [
+      {
+        "revision": 1,
+        "lifecycle": "ACTIVE",
+        "review": "DRAFT",
+        "lastChangedBy": "AI",
+        "generationRunId": "RUN_01",
+        "id": "Q_01",
+        "question": "争议发货状态应以 ERP 还是 WMS 作为唯一权威来源？",
+        "criticality": "HIGH",
+        "subject": "workflow",
+        "basis": "两部门对权威来源说法冲突",
+        "sources": [
+          {
+            "documentId": "DOC_01",
+            "sectionId": "SRC_02",
+            "start": 24,
+            "end": 47,
+            "excerpt": "销售部门称 ERP 是发货状态的唯一权威来源。",
+            "relation": "CONTEXT"
+          },
+          {
+            "documentId": "DOC_02",
+            "sectionId": "SRC_04",
+            "start": 0,
+            "end": 32,
+            "excerpt": "仓储部门称 WMS 是发货状态的唯一权威来源，ERP 可能延迟。",
+            "relation": "CONTEXT"
+          },
+          {
+            "documentId": "DOC_02",
+            "sectionId": "SRC_06",
+            "start": 50,
+            "end": 71,
+            "excerpt": "尚未确认哪个系统是争议发货状态的权威来源。",
+            "relation": "CONTEXT"
+          }
+        ],
+        "status": "OPEN",
+        "related": [
+          {
+            "kind": "Requirement",
+            "id": "FR_01"
+          }
+        ]
+      }
+    ],
+    "reconciliation": {
+      "runId": "RUN_01",
+      "sourceFingerprint": "4362e1d010d04cb499b0ac333c1157856d8a54e77b29e4e115146986e738f703",
+      "sourceIds": [
+        "DOC_01",
+        "DOC_02"
+      ],
+      "conflicts": [
+        {
+          "id": "CF_01",
+          "topic": "争议发货状态的唯一权威来源",
+          "claims": [
+            {
+              "documentId": "DOC_01",
+              "sectionId": "SRC_02",
+              "start": 24,
+              "end": 47,
+              "excerpt": "销售部门称 ERP 是发货状态的唯一权威来源。",
+              "relation": "CONTEXT"
+            },
+            {
+              "documentId": "DOC_02",
+              "sectionId": "SRC_04",
+              "start": 0,
+              "end": 32,
+              "excerpt": "仓储部门称 WMS 是发货状态的唯一权威来源，ERP 可能延迟。",
+              "relation": "CONTEXT"
+            }
+          ],
+          "origin": "MODEL_PROPOSED"
+        }
+      ]
+    }
+  },
+  "unresolvedApprovalBlocked": true,
+  "reviewedApproval": true,
+  "gate": "REVIEW_REQUIRED",
+  "blocking": [],
+  "coverage": {
+    "evaluatedRevision": 59,
+    "eligibleRequirementIds": [
+      "BR_01",
+      "DATA_01",
+      "FR_01",
+      "SEC_01"
+    ],
+    "scope": {
+      "coveredIds": [
+        "BR_01",
+        "DATA_01",
+        "FR_01",
+        "SEC_01"
+      ],
+      "uncoveredIds": []
+    },
+    "design": {
+      "coveredIds": [
+        "DATA_01",
+        "FR_01",
+        "SEC_01"
+      ],
+      "uncoveredIds": [
+        "BR_01"
+      ]
+    },
+    "delivery": {
+      "coveredIds": [
+        "BR_01",
+        "DATA_01",
+        "FR_01",
+        "SEC_01"
+      ],
+      "uncoveredIds": []
+    },
+    "excluded": [],
+    "highPriority": {
+      "eligible": 4,
+      "covered": 4
+    }
+  },
+  "exportHash": "cb4ad097a8f935e04e9a2fd356ebe9c578649bdf8db8bfb8c7809b994d58e529",
+  "exportHashVerified": true,
+  "reconciliationAfter": [
+    {
+      "runId": "RUN_01",
+      "sourceFingerprint": "4362e1d010d04cb499b0ac333c1157856d8a54e77b29e4e115146986e738f703",
+      "sourceIds": [
+        "DOC_01",
+        "DOC_02"
+      ],
+      "conflicts": [
+        {
+          "id": "CF_01",
+          "topic": "争议发货状态的唯一权威来源",
+          "claims": [
+            {
+              "documentId": "DOC_01",
+              "sectionId": "SRC_02",
+              "start": 24,
+              "end": 47,
+              "excerpt": "销售部门称 ERP 是发货状态的唯一权威来源。",
+              "relation": "CONTEXT"
+            },
+            {
+              "documentId": "DOC_02",
+              "sectionId": "SRC_04",
+              "start": 0,
+              "end": 32,
+              "excerpt": "仓储部门称 WMS 是发货状态的唯一权威来源，ERP 可能延迟。",
+              "relation": "CONTEXT"
+            }
+          ],
+          "origin": "MODEL_PROPOSED",
+          "decision": {
+            "selectedIndex": 1,
+            "requirementId": "DATA_01",
+            "reviewer": "Synthetic reviewer",
+            "rationale": "Fictional adjudication exercise: warehouse owns disputed dispatch authority.",
+            "decidedAt": "2026-12-29T22:11:25.813Z",
+            "excludedRequirementIds": []
+          }
+        }
+      ],
+      "review": {
+        "reviewer": "Synthetic reviewer",
+        "note": "Scripted review of both fictional documents; not customer approval.",
+        "reviewedAt": "2026-12-29T22:11:26.302Z"
+      },
+      "reviewHistory": [
+        {
+          "reviewer": "Synthetic reviewer",
+          "note": "Scripted review of both fictional documents; not customer approval.",
+          "reviewedAt": "2026-12-29T22:11:26.302Z"
+        }
+      ]
+    }
+  ],
+  "freeUsage": {
+    "requests": 1,
+    "tokens": 4140,
+    "points": 0.0014951999764889479,
+    "paidToday": false
+  },
+  "finalContentSha256": "a57e1bb468ca785883a16d1a1a356edbfbf34bbfc87b10d30c42060724801219"
+}

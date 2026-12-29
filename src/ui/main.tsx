@@ -11,6 +11,7 @@ const areas = ['Requirements', 'PRD & Scope', 'Architecture', 'Data / Integratio
 function App() {
   const [area, setArea] = useState<(typeof areas)[number]>('Requirements');
   const [session, setSession] = useState<ScopingSession | null>(null);
+  const [mode, setMode] = useState<'MOCK' | 'PILOT'>('MOCK');
   const [customer, setCustomer] = useState(''); const [opportunity, setOpportunity] = useState('');
   const [loadId, setLoadId] = useState(''); const [busy, setBusy] = useState(false);
   const [server, setServer] = useState('Checking server…'); const [status, setStatus] = useState('No session loaded'); const [error, setError] = useState('');
@@ -36,27 +37,36 @@ function App() {
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to load session.'); setStatus('Load failed'); }
     finally { setBusy(false); }
   }
+  async function deleteSession() {
+    if (!session || !window.confirm('Delete this local case, including its previous snapshot? Exported files are not removed.')) return;
+    setBusy(true); setError('');
+    try {
+      const response = await fetch(`/api/sessions/${session.id}`, {method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({expectedRevision:session.revision})});
+      if (!response.ok) throw Error('Case was not deleted. Reload and retry.');
+      localStorage.removeItem('scoping-session-id'); setSession(null); setLoadId(''); setStatus('Deleted locally');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Delete failed'); } finally { setBusy(false); }
+  }
   useEffect(() => {
     void api('/api/health').then(() => setServer('Server online')).catch(() => setServer('Server unavailable'));
     const id = localStorage.getItem('scoping-session-id'); if (id) void load(id);
   }, []);
   async function create(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setStatus('Saving…');
-    try { const created = ScopingSessionSchema.parse(await api('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: customer, opportunityName: opportunity }) })); setSession(created); setLoadId(created.id); localStorage.setItem('scoping-session-id', created.id); setStatus('Saved locally'); }
+    try { const created = ScopingSessionSchema.parse(await api('/api/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerName: customer, opportunityName: opportunity, providerMode: mode }) })); setSession(created); setLoadId(created.id); localStorage.setItem('scoping-session-id', created.id); setStatus('Saved locally'); }
     catch (e) { setError(e instanceof Error ? e.message : 'Unable to create session.'); setStatus('Not saved'); }
     finally { setBusy(false); }
   }
   return <div className="app">
-    <header><div><p className="eyebrow">REVIEWED SCOPE · CONNECTED DELIVERABLES · MARKDOWN EXPORT</p><h1>AI Deal Scoping Assistant</h1></div><span className="badge">MOCK</span></header>
-    <p className="mock-note">MOCK uses seeded responses. Review, edits, impact, estimation, quality and export are real application logic. Unrecorded analysis is not fabricated.</p><div className="context"><strong>{session?.context.opportunityName ?? 'Understand the customer need'}</strong><span role="status">{server} · {status}</span></div>
+    <header><div><p className="eyebrow">REVIEWED SCOPE · CONNECTED DELIVERABLES · MARKDOWN EXPORT</p><h1>AI Deal Scoping Assistant</h1></div><span className="badge">{session?.providerMode ?? 'MOCK'}</span></header>
+    <p className="mock-note">{session?.providerMode === 'PILOT' ? 'PILOT · Sanitized customer input only. Local structured intake or configured local model; downstream AWS reference templates, not binding design or quotations.' : 'MOCK uses seeded responses. Review, edits, impact, estimation, quality and export are real application logic. Unrecorded analysis is not fabricated.'}</p><div className="context"><strong>{session?.context.opportunityName ?? 'Understand the customer need'}</strong><span role="status">{server} · {status}</span></div>
     <div className="workspace"><nav aria-label="Workspace areas">{areas.map((name, i) => <button key={name} aria-current={area === name ? 'page' : undefined} onClick={() => setArea(name)}><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{name}</button>)}</nav>
     <main><p className="eyebrow">WORKSPACE</p><h2>{area}</h2>{error && <p role="alert" className="error">{error}</p>}
     {area === 'Requirements' ? <>
       <p>Build a traceable scope from customer input. Review the evidence, keep uncertainty visible, then approve the current scope.</p>
       <section className="panel seed-panel"><div><label>Seed scenario<select value={seed} onChange={e => setSeed(e.target.value)}>{seeds.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}</select></label><p className="muted">Each seed starts a new session. Existing sessions stay saved.</p></div><button disabled={busy || !seeds.length} onClick={() => void startSeed()}>Start seed session</button></section>
-      <div className="forms"><form onSubmit={create}><h3>New session</h3><label>Customer name<input required maxLength={200} value={customer} onChange={e => setCustomer(e.target.value)} /></label><label>Opportunity name<input required maxLength={200} value={opportunity} onChange={e => setOpportunity(e.target.value)} /></label><button className="primary" disabled={busy}>Create session</button></form>
+      <div className="forms"><form onSubmit={create}><h3>New session</h3><p className="muted">For pilot cases enter aliases such as Company A and Project P01, never actual client names.</p><label>Session mode<select value={mode} onChange={e => setMode(e.target.value as typeof mode)}><option value="PILOT">Pilot · sanitized case</option><option value="MOCK">Demo · recorded fixtures</option></select></label><label>Customer name<input required maxLength={200} value={customer} onChange={e => setCustomer(e.target.value)} /></label><label>Opportunity name<input required maxLength={200} value={opportunity} onChange={e => setOpportunity(e.target.value)} /></label><button className="primary" disabled={busy}>Create session</button></form>
       <form onSubmit={e => { e.preventDefault(); void load(loadId); }}><h3>Load local session</h3><label>Session ID<input required value={loadId} onChange={e => setLoadId(e.target.value)} /></label><button disabled={busy}>Load session</button><p className="muted">The last loaded session opens again when you return.</p></form></div>
-      {session && <><Requirements key={session.id} session={session} mutate={mutate} busy={busy} scope={scope} /><details className="metadata"><summary>Session metadata</summary><dl><dt>Customer</dt><dd>{session.context.customerName}</dd><dt>Opportunity</dt><dd>{session.context.opportunityName}</dd><dt>Session ID</dt><dd>{session.id}</dd><dt>Revision / schema</dt><dd>{session.revision} / {session.schemaVersion}</dd></dl></details></>}
+      {session && <><Requirements key={session.id} session={session} mutate={mutate} busy={busy} scope={scope} /><details className="metadata"><summary>Session metadata</summary><button disabled={busy} onClick={() => void deleteSession()}>Delete local session</button><dl><dt>Customer</dt><dd>{session.context.customerName}</dd><dt>Opportunity</dt><dd>{session.context.opportunityName}</dd><dt>Session ID</dt><dd>{session.id}</dd><dt>Revision / schema</dt><dd>{session.revision} / {session.schemaVersion}</dd></dl></details></>}
     </> : session && area === 'Quality / Final Package' ? <Quality session={session} mutate={mutate} busy={busy} scope={scope} /> : session && area !== 'Quality / Final Package' ? <>{area === 'Estimate' && <Estimate session={session} mutate={mutate} busy={busy} scope={scope} />}<Deliverables key={area} area={area} session={session} mutate={mutate} busy={busy} scope={scope} /></> : <section className="placeholder"><h3>Start a session</h3><p>Load a seed or local session to review connected deliverables.</p></section>}
     {session?.lastImpact && area !== 'Quality / Final Package' && <section className="panel"><p>Change impact is available for revision {session.lastImpact.evaluatedRevision}. Unaffected reviewed content is preserved.</p><button onClick={() => setArea('Quality / Final Package')}>Review change impact</button></section>}
     <footer><strong>Next action</strong><p>{!session ? 'Start a seed, create a session, or load an existing session ID.' : session.gate?.evaluatedRevision === session.revision ? 'Review Quality / Final Package, acknowledge unresolved warnings when permitted, then download Markdown.' : Object.values(session.artifactSections).some(a => a.payload.kind === 'EstimateSummary') ? 'Review coverage and change impact; update stale content, then run the quality gate.' : scope?.eligibility.eligible ? 'Generate and accept PRD, architecture, strategies and delivery; then prepare and review the estimate.' : 'Save customer input, analyze, and review each requirement, assumption and question.'}</p></footer>

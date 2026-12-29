@@ -53,7 +53,7 @@ export function reconcileUnits(input: ScopingSession): ScopingSession {
     include(unit, a.lifecycle === 'RETIRED' || a.payload.kind === 'Capability' && a.payload.inclusion === 'EXCLUDED' || a.applicability?.state === 'NOT_APPLICABLE' ? false : a.applicability?.state === 'UNRESOLVED' ? null : true);
     unit.grounding = grounding(s, [a.id]);
   }
-  const scope = Object.values(s.artifactSections).filter(a => ['Capability', 'ArchitectureComponent', 'DataDomain', 'Integration', 'AIUseCase'].includes(a.payload.kind) && a.lifecycle === 'ACTIVE').map(a => a.id);
+  const scope = Object.values(s.artifactSections).filter(a => ['Capability', 'ArchitectureComponent', 'DataDomain', 'Integration', 'AIUseCase'].includes(a.payload.kind) && a.lifecycle === 'ACTIVE' && !(a.payload.kind==='Capability'&&a.payload.inclusion==='EXCLUDED')).map(a => a.id);
   if (scope.length) createUnit(s, 'SECURITY', { kind: 'SOLUTION', sessionId: s.id }, scope, 'Solution security and compliance');
   for (const u of units(s)) {
     const p = u.payload;
@@ -84,6 +84,7 @@ export function reconcileUnits(input: ScopingSession): ScopingSession {
   for (const a of units(s)) {
     const p = a.payload;
     if (a.lifecycle === 'RETIRED') include(a, false, 'Canonical activity retired; identity remains reserved');
+    if(p.source.kind==='SOLUTION')a.grounding=grounding(s,scope);
     const sourceIds = p.source.kind === 'DOMAIN' ? [p.source.sectionId] : p.source.kind === 'TEST_TARGET' ? [p.source.unitId] : p.source.kind === 'SOLUTION' ? scope : p.source.scopeRefs;
     a.inputs = [...sourceIds.map(id => sectionRef(s, id, ['exists', 'lifecycle', 'payload', 'grounding'])), p.baseEffortRef, p.productivityRef, p.roleAllocationRef, ruleRef()];
     if (p.source.kind === 'SOLUTION') a.inputs.push(ref({ kind: 'COLLECTION', name: 'artifactSections' }, scope.sort(), ['membership'], s.collectionCounters.artifactSections));
