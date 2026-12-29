@@ -244,3 +244,7 @@ The official requirements file is an unchanged local copy of the supplied challe
 
 ## Controlled business pilot (experimental)
 Select **Pilot** when creating a session to work with explicitly sanitized new cases rather than the four recorded fixtures. Use categorized offline text or the optional local-only Ollama analysis adapter. The downstream AWS templates are proposals, not validated architecture; missing commercial inputs remain unknown. See [试点操作与验收](docs/pilot/试点操作与验收.md) and the [synthetic intake](docs/pilot/synthetic-order-intake.txt). Keep this single-user app on loopback; do not store real client identities or confidential data.
+
+### Model pilot evaluation
+- [DeepSeek V2 synthetic evaluation report](docs/pilot/deepseek-v2-evaluation.md): original three fictional cases, fail-closed source validation, atomic clarification, bounded retry, and export evidence.
+- [Opt-in evaluation harness](evaluation/README.md): local developer evaluation only; no external inference in application or CI. Held-out inputs and rubric were frozen before live inference. No production SLA or real customer acceptance is claimed.

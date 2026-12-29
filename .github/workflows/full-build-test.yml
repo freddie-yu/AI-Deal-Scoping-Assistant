@@ -3,6 +3,8 @@ name: Full build and test
 on:
   push:
     branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:

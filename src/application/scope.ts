@@ -3,6 +3,7 @@ import type { SessionRepository } from '../persistence/repository.js';
 import { text, RequirementSchema, AssumptionSchema, ClarificationQuestionSchema, type ScopingSession, type Requirement, type Assumption, type ClarificationQuestion } from '../domain/index.js';
 import { allocateId } from '../domain/ids.js';
 import type { AIProvider } from '../ai/provider.js';
+import { assertAtomicClarifications } from '../ai/clarification-policy.js';
 import { pilotAnalyze } from '../ai/pilot.js';
 import { MockAIProvider } from '../ai/mock.js';
 import { validateProposal } from '../validation/provider.js';
@@ -22,7 +23,7 @@ export function parseCommand<S extends z.ZodType>(schema: S, input: unknown): z.
   return result.data;
 }
 export class ScopeCommands {
-  constructor(private readonly repository: SessionRepository, private readonly provider: AIProvider = new MockAIProvider()) {}
+  constructor(private readonly repository: SessionRepository, private readonly provider: AIProvider = new MockAIProvider(), private readonly pilotProvider: typeof pilotAnalyze = pilotAnalyze) {}
   private async snapshot(id: string, expectedRevision: number) {
     const session = await this.repository.load(id);
     if (session.revision !== expectedRevision) throw new ConflictError();
@@ -50,9 +51,9 @@ export class ScopeCommands {
     const session = await this.snapshot(id, expectedRevision);
     const snapshot = structuredClone(session);
     const request = { operation: 'analyze', context: snapshot, schemaVersion: '1', requestedItemIds: [], fixtureVariant: 'scope' } as const;
-    const result = session.providerMode === 'PILOT' ? await pilotAnalyze(request) : await this.provider.generate(request);
+    const result = session.providerMode === 'PILOT' ? await this.pilotProvider(request) : await this.provider.generate(request);
     if (session.providerMode === 'MOCK' && result.metadata.mode !== 'MOCK') throw new ValidationError('Only MOCK analysis is enabled.', ['providerMode']);
-    const validated = await validateProposal(result, AnalysisProposalSchema, [proposal => validateAnalysis(session, proposal)]);
+    const validated = await validateProposal(result, AnalysisProposalSchema, [proposal => validateAnalysis(session, proposal), proposal => { if(session.providerMode === 'PILOT' && result.metadata.mode === 'LIVE') assertAtomicClarifications(proposal); }]);
     canonicalizeAnalysis(session, validated.proposal, validated.metadata);
     // Repository compare-and-save rechecks the captured revision after provider work.
     return this.commit(session, expectedRevision);

@@ -69,3 +69,18 @@ it('local model adapter uses loopback, validates citations, and fails closed',as
  expect(Object.values(s.generationRuns)[0]).toMatchObject({mode:'LIVE',model:'test-local-model'});
  }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await rm(dir,{recursive:true,force:true});}
 });
+it('local provider retries an explicit 503 inside the original deadline, no remote fallback',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'pilot-retry-'));const repo=new JsonSessionRepository(dir);vi.stubEnv('PILOT_LOCAL_MODEL','test-local-model');
+ try{
+  const c=new ScopeCommands(repo);let s=await new SessionCommands(repo).create({customerName:'A',opportunityName:'B',providerMode:'PILOT'});
+  const statement='Review the order exception.';
+  s=await c.saveInput(s.id,{expectedRevision:s.revision,title:'Source',text:statement,inputKind:'PASTED_TEXT',sanitized:true});
+  const doc=s.documents[s.activeSourceIds[0]!]!;
+  const output={kind:'Analysis',requirements:[{type:'FR',description:statement,priority:'HIGH',origin:'CUSTOMER_STATED',basis:'Source',evidence:[{documentId:doc.id,sectionId:doc.sectionIds[0],excerpt:statement,relation:'DIRECT'}],dependencyRefs:[],assumptionRefs:[],questionRefs:[]}],assumptions:[],questions:[],context:[]};
+  let calls=0;
+  const mock=vi.fn(async(_url:string,_options:unknown)=>++calls===1?new Response('busy',{status:503,headers:{'Retry-After':'0'}}):new Response(JSON.stringify({message:{content:JSON.stringify(output)}}),{status:200}));
+  vi.stubGlobal('fetch',mock);
+  s=await c.analyze(s.id,{expectedRevision:s.revision});
+  expect(calls).toBe(2);expect(mock.mock.calls.every(call=>call[0]==='http://127.0.0.1:11434/api/chat')).toBe(true);expect(Object.values(s.requirements)).toHaveLength(1);
+ }finally{vi.unstubAllGlobals();vi.unstubAllEnvs();await rm(dir,{recursive:true,force:true});}
+});
