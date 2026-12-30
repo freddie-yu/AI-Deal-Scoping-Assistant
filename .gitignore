@@ -14,3 +14,6 @@ private.env
 *.pem
 *.key
 *.crt
+enterprise.env
+enterprise-admin.env
+*.dump

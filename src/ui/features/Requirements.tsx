@@ -5,7 +5,7 @@ import { RequirementDetail } from './RequirementDetail.js';
 import { SourceReconciliation } from './SourceReconciliation.js';
 import { AssumptionsQuestions } from './AssumptionsQuestions.js';
 
-export function Requirements({ session, mutate, busy, scope }: { session: ScopingSession; mutate: Mutate; busy: boolean; scope: ScopeStatus | null }) {
+export function Requirements({ session, mutate, busy, scope, authenticatedReviewer }: { session: ScopingSession; mutate: Mutate; busy: boolean; scope: ScopeStatus | null; authenticatedReviewer?:string }) {
   const [selectedSource,setSelectedSource]=useState(session.activeSourceIds[0]??'');
   const [adding,setAdding]=useState(false);
   const document=adding?undefined:session.documents[session.activeSourceIds.includes(selectedSource)?selectedSource:session.activeSourceIds[0]??''];
@@ -30,7 +30,7 @@ export function Requirements({ session, mutate, busy, scope }: { session: Scopin
       <>{pilot && <label className="check"><input type="checkbox" checked={sanitized} onChange={e=>setSanitized(e.target.checked)} /> I verified the text contains no real names, personal identifiers, credentials or confidential client data.</label>}</><div className="actions"><button disabled={busy || (pilot && !sanitized) || !text.trim() || !title.trim() || !dirty} onClick={() => void act('input', { text, title, inputKind, ...(pilot ? {sanitized: true,sourceAction:adding?'APPEND':'REPLACE',...(document?{replaceDocumentId:document.id}:{})} : {}) })}>{adding?'Save separate source':document?'Save new source version':'Save customer input'}</button><button className="primary" disabled={busy || (pilot && !sanitized) || !document || dirty || (requirements.length > 0 && !replace)} onClick={() => void act('analyze')}>{pilot ? 'Analyze pilot input' : 'Analyze with MOCK'}</button></div>
       {requirements.length > 0 && <label className="check"><input type="checkbox" checked={replace} onChange={e => setReplace(e.target.checked)} /> Re-analyze: retire the current scope and create new draft IDs. Previous sources and items remain available.</label>}
     </section>
-    {pilot&&<SourceReconciliation session={session} mutate={mutate} busy={busy}/>}
+    {pilot&&<SourceReconciliation session={session} mutate={mutate} busy={busy} authenticatedReviewer={authenticatedReviewer}/>}
     <section className="panel" data-testid="scope-status"><div className="row"><h3>Scope review</h3><span className={`chip ${scope?.status === 'APPROVED' ? 'reviewed' : 'draft'}`}>{scope?.status ?? 'Checking scope…'}</span></div><p>{scope?.eligibility.eligible ? 'Current reviewed scope is eligible for later generators.' : 'Review the extracted scope before generating downstream deliverables.'}</p>
       {scope && scope.blockers.length > 0 && <details><summary>{scope.blockers.length} review conditions remaining</summary><ul>{scope.blockers.map(b => <li key={b}>{b}</li>)}</ul></details>}
       {!!scope?.warnings.length && <details open><summary>Uncertainty retained in this scope</summary><ul>{scope.warnings.map(w => <li key={w}>{w}</li>)}</ul></details>}

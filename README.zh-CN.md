@@ -31,6 +31,14 @@ npm start
 
 如果希望直接分析自然语言，安装合适的本地 Ollama 模型，在本机 `127.0.0.1:11434` 启动 Ollama，并在启动应用前设置 `PILOT_LOCAL_MODEL` 为已安装的模型名。未配置模型时也可离线使用结构化输入。系统不会自动改用云端模型。
 
+## 企业内网多人部署
+
+多人模式使用 PostgreSQL、独立账号、案例级权限、独立审核、事务与审计。按[企业部署指南](docs/enterprise-deployment.zh-CN.md)配置；当前不等于公网 SaaS 已上线。
+
+![企业内网多人架构](docs/images/enterprise-architecture.svg)
+
+[查看实际审核者界面截图](docs/images/enterprise-reviewer.png)（虚构案例）。
+
 ## 私有部署
 
 ![单操作者私有部署架构](docs/images/deployment-architecture.svg)

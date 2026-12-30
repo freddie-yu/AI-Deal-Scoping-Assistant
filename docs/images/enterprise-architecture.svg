@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="510" viewBox="0 0 1080 510" role="img" aria-labelledby="title desc">
+<title id="title">Internal enterprise deployment</title>
+<desc id="desc">Named users access two HTTPS service instances behind trusted network controls. The instances share PostgreSQL cases, case membership, login token hashes and append-only audit. Ollama runs locally, and encrypted independent backups serve recovery.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#65758a"/></marker></defs>
+<rect x="1" y="1" width="1078" height="508" rx="18" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" fill="#172638">
+<text x="36" y="42" font-size="23" font-weight="700">Enterprise mode · one organization</text>
+<text x="36" y="68" font-size="14" fill="#53657a">Private network / VPN · trusted TLS · no public self-registration</text>
+<g fill="#fff" stroke="#cbd5e1">
+<rect x="36" y="108" width="190" height="56" rx="9"/><rect x="36" y="180" width="190" height="56" rx="9"/><rect x="36" y="252" width="190" height="56" rx="9"/><rect x="36" y="324" width="190" height="56" rx="9"/>
+</g>
+<g font-size="15" font-weight="600"><text x="55" y="132">Owner</text><text x="55" y="204">Editor</text><text x="55" y="276">Reviewer</text><text x="55" y="348">Viewer</text></g>
+<g fill="#53657a" font-size="12"><text x="55" y="150">Manage case access</text><text x="55" y="222">Prepare scope / estimate</text><text x="55" y="294">Approve / export</text><text x="55" y="366">Read assigned cases</text></g>
+<rect x="300" y="103" width="295" height="282" rx="14" fill="#e9f2ff" stroke="#6998cc"/>
+<text x="322" y="132" font-weight="700" font-size="18">HTTPS application</text>
+<g fill="#fff" stroke="#90a9c9"><rect x="322" y="149" width="251" height="47" rx="7"/><rect x="322" y="208" width="251" height="47" rx="7"/><rect x="322" y="267" width="251" height="91" rx="7"/></g>
+<g font-size="14"><text x="336" y="169" font-weight="600">Instance A</text><text x="336" y="187" fill="#53657a" font-size="12">React · API · validation</text><text x="336" y="228" font-weight="600">Instance B</text><text x="336" y="246" fill="#53657a" font-size="12">Shared state, not local files</text><text x="336" y="287" font-weight="600">Identity + case role gate</text><text x="336" y="309" fill="#53657a" font-size="12">Origin / session check</text><text x="336" y="329" fill="#53657a" font-size="12">Revision and separation of duties</text><text x="336" y="347" fill="#53657a" font-size="12">Cross-instance model lock</text></g>
+<rect x="664" y="103" width="380" height="282" rx="14" fill="#e8f6f1" stroke="#7eb9a9"/>
+<text x="685" y="132" font-size="18" font-weight="700">PostgreSQL · transaction boundary</text>
+<g fill="#fff" stroke="#a4c8bd"><rect x="686" y="149" width="336" height="45" rx="7"/><rect x="686" y="204" width="336" height="45" rx="7"/><rect x="686" y="259" width="336" height="45" rx="7"/><rect x="686" y="314" width="336" height="45" rx="7"/></g>
+<g font-size="14"><text x="700" y="169" font-weight="600">Cases · versioned state</text><text x="700" y="184" font-size="11" fill="#53657a">Row locks + expected revision</text><text x="700" y="224" font-weight="600">Members · case-scoped ACL</text><text x="700" y="239" font-size="11" fill="#53657a">Owner / editor / reviewer / viewer</text><text x="700" y="279" font-weight="600">Users &amp; hashed login tokens</text><text x="700" y="294" font-size="11" fill="#53657a">Separate credential administrator</text><text x="700" y="334" font-weight="600">Audit · append-only runtime grant</text><text x="700" y="349" font-size="11" fill="#53657a">Actor / action / target / revision</text></g>
+<g fill="none" stroke="#65758a" stroke-width="2" marker-end="url(#arr)"><path d="M226 136H259V240H298"/><path d="M226 208H259V240H298"/><path d="M226 280H259V240H298"/><path d="M226 352H259V240H298"/><path d="M595 242H664"/><path d="M446 385V415"/><path d="M854 385V415"/></g>
+<g fill="#fff" stroke="#cbd5e1"><rect x="300" y="416" width="295" height="63" rx="9"/><rect x="664" y="416" width="380" height="63" rx="9"/></g>
+<text x="322" y="440" font-size="14" font-weight="600">Optional local Ollama</text><text x="322" y="460" font-size="12" fill="#53657a">Structured intake works offline</text>
+<text x="686" y="440" font-size="14" font-weight="600">Encrypted independent backup destination</text><text x="686" y="460" font-size="12" fill="#53657a">pg_dump / restore rehearsal · operator-owned</text>
+</g></svg>

@@ -31,6 +31,14 @@ Review the requirements and open questions → approve the scope → generate an
 
 For free-text analysis, install a suitable local Ollama model, start Ollama on `127.0.0.1:11434`, and set `PILOT_LOCAL_MODEL` to the installed model name before starting the app. Without it, structured intake works offline. There is no remote AI fallback.
 
+## Deploy for an internal team
+
+Use PostgreSQL-backed enterprise mode for multiple named users, case-scoped roles, independent review, transaction-safe writes and audit history. Start with the [enterprise deployment guide](docs/enterprise-deployment.md). No public or multi-tenant deployment is implied.
+
+![Enterprise architecture](docs/images/enterprise-architecture.svg)
+
+[See the real reviewer browser screenshot](docs/images/enterprise-reviewer.png) (fictional case).
+
 ## Private deployment
 
 ![Single-operator self-hosted deployment](docs/images/deployment-architecture.svg)
@@ -47,7 +55,7 @@ node --env-file=/absolute/path/private.env dist/server/server/main.js
 
 Open the configured HTTPS origin and sign in with the generated password. The [deployment guide](docs/deployment.md) covers Linux service setup, network restrictions, TLS, local AI, backups, restore and acceptance checks. Do not use stateless serverless hosting or share the credential among users.
 
-**Current boundary:** single-operator, sanitized cases; not multi-tenant or certified for confidential customer data. No claim of a live customer production deployment. The cloud recommendations are AWS reference templates, not auto-provisioned infrastructure.
+**Private profile boundary:** single-operator, sanitized cases; not multi-tenant or certified for confidential customer data. No claim of a live customer production deployment. The cloud recommendations are AWS reference templates, not auto-provisioned infrastructure.
 
 ## Output and verification
 

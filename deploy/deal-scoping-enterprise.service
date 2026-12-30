@@ -1,0 +1,27 @@
+[Unit]
+Description=AI Deal Scoping Assistant (enterprise HTTPS)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=deal-scoping
+Group=deal-scoping
+WorkingDirectory=/opt/deal-scoping
+EnvironmentFile=/etc/deal-scoping/enterprise.env
+ExecStart=/usr/bin/node dist/server/server/main.js
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=155
+
+[Install]
+WantedBy=multi-user.target
