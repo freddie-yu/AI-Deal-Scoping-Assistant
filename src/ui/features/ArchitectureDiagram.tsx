@@ -14,9 +14,8 @@ export function ArchitectureDiagram({ sections, onRender }: { sections: Artifact
     let current = true; setError(''); container.current?.replaceChildren(); onRender?.(null);
     if (!source) { setError('A referenced component is unavailable. Review the remaining components and connections below, then regenerate or reject dependent proposals.'); onRender?.(false); return; }
     if (!diagram.nodes.length) { onRender?.(false); return; }
-    void import('mermaid').then(async ({ default: mermaid }) => {
-      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', flowchart: { useMaxWidth: true }, theme: 'neutral' });
-      const { svg } = await mermaid.render(`architecture${id}`, source);
+    void import('./architecture-renderer.js').then(async ({ renderArchitecture }) => {
+      const { svg } = await renderArchitecture(`architecture${id}`, source);
       if (current && container.current) {
         const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
         parsed.querySelectorAll('script,foreignObject,a').forEach(el => el.remove());
