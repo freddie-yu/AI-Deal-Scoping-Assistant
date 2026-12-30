@@ -3,6 +3,7 @@ export class ApiError extends Error {
 }
 export async function api(path: string, options?: RequestInit): Promise<unknown> {
   const response = await fetch(path, options);
+  if(response.status===401&&path!=='/api/auth/login')window.dispatchEvent(new Event('deal-auth-expired'));
   const body = await response.json() as { error?: { message?: string; paths?: string[] } };
   if (!response.ok) throw new ApiError(body.error?.message ?? 'Request failed. Please retry.', body.error?.paths ?? []);
   return body;

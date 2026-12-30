@@ -25,3 +25,18 @@ Public/multi-user release requires identity-backed per-case authorization, revie
 ## Follow-up from the first candidate CI
 
 Run 52727934041 passed the dependency audit, all 353 unit/integration tests, production build and private HTTPS/backup acceptance. Two legacy Chromium checks failed. The flagship impact trace showed the last successful inspection GET completed at 26.956 s, followed by an ECONNRESET at the next GET 6.039 s later (Node's default HTTP keep-alive timeout plus buffer is 6 s). UI mutation responses continued to return 200. The read-only inspection now permits one Playwright ECONNRESET retry and checks the HTTP result; no mutation is retried and no server timeout is raised. The diagram failure test intercepted the Mermaid 11 chunk name after upgrading to Mermaid 13; the renderer actually loaded successfully. It now intercepts a named application-owned lazy renderer entry, asserts the request was blocked, then checks the real quality gate is BLOCKED and fallback component table remains visible.
+
+## Enterprise extension (after PR #3)
+
+The single-operator deployment profile remains available. The separate enterprise profile addresses the previously identified multi-user architecture gaps for one organization:
+
+| Gap | Enterprise candidate |
+|---|---|
+| Shared credential | Individually issued random credentials, hashed revocable eight-hour sessions, secure cookie and administrative rotation/disable |
+| Case isolation | Owner/editor/reviewer/viewer, checked again at the repository transaction boundary; nonmembers cannot enumerate or fetch cases |
+| Independent review | Reviewer-only approval/adjudication/export; authenticated reviewer identity; contributor history blocks role-switch self-review |
+| JSON and process-local concurrency | PostgreSQL state and membership, per-case row locks plus revision checks, global advisory lock for model analysis |
+| Audit attribution and integrity | Append-only runtime privilege; case mutation and separate actor/action/target/revision audit committed atomically; account administration and ownership transfer recorded |
+| Recovery | Native PostgreSQL backup/restore procedure and CI dump/restore check; restored authentication sessions invalidated |
+
+Local real PostgreSQL 18.7 acceptance exercised separate HTTPS server processes racing on the same revision (one 200, one 409), outsider denial, role-switch denial, revoked access, authenticated conflict adjudication and gated export hash, injected audit failure rolling back the case, and persistence after restarting the app. Disposable fictional data only, no external model access. A distinct browser test and CI native backup restore gate are included. The enterprise candidate's evidence does not imply production hosting, public SaaS readiness, real client adoption, institutional IAM/SSO/MFA, or an independently immutable external log. See [enterprise deployment](enterprise-deployment.md) for operational gates.

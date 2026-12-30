@@ -34,3 +34,6 @@ textarea,select{font:inherit;max-width:100%;width:100%;border:1px solid #aab8cb;
 input[type="radio"] { width: auto; margin: 0; padding: 0; flex-shrink: 0; accent-color: #2456ac; }
 [data-testid="source-reconciliation"] fieldset blockquote { margin: .4rem 0 1rem 1.3rem; overflow-wrap: anywhere; }
 [data-testid="source-reconciliation"] fieldset button { margin: .3rem .4rem .2rem 0; }
+.enterprise-login { max-width: 520px; margin: 8vh auto; padding: 1.5rem; }
+.enterprise-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.enterprise-toolbar strong { margin-right: auto; }

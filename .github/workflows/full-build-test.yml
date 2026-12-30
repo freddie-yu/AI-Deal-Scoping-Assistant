@@ -15,6 +15,21 @@ jobs:
     name: Typecheck, unit/integration, build, browser E2E
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: deal_test
+          POSTGRES_PASSWORD: ci-only-disposable
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d deal_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_ADMIN_URL: postgresql://postgres:ci-only-disposable@127.0.0.1:5432/deal_test
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -48,6 +63,12 @@ jobs:
 
       - name: Run Playwright browser tests
         run: npm run test:e2e
+
+      - name: Enterprise HTTPS and PostgreSQL concurrent authorization acceptance
+        run: TEST_KEEP_DATABASE=1 node scripts/check-enterprise.mjs
+
+      - name: Verify PostgreSQL backup and restore
+        run: bash scripts/check-enterprise-restore.sh "${{ job.services.postgres.id }}"
 
       - name: Upload Playwright test artifacts on failure
         if: failure()

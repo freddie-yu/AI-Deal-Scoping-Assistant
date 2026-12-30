@@ -9,6 +9,7 @@ import type { SessionRepository } from '../persistence/repository.js';
 import { SessionCommands } from '../application/sessions.js';
 import { ApplicationError, ValidationError } from '../application/errors.js';
 import { ScopeCommands } from '../application/scope.js';
+import { enterpriseRoutes } from './enterprise.js';
 import { accessBoundary, type AccessPolicy } from './deployment.js';
 export function createApp(repository: SessionRepository, policy: AccessPolicy = { kind: 'local' }) {
   const app = express(); const commands = new SessionCommands(repository); const scope = new ScopeCommands(repository); const deliverables = new DeliverableCommands(repository);
@@ -19,6 +20,7 @@ export function createApp(repository: SessionRepository, policy: AccessPolicy = 
   app.use(accessBoundary(policy));
   let analysisRunning = false;
   app.use(express.json({ limit: '128kb', inflate: false }));
+  if(policy.kind==='enterprise') enterpriseRoutes(app,policy.repository);
   app.get('/api/sessions/:id/package', async (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.json(await exports.preview(req.params.id)); });
   app.post('/api/sessions/:id/package/acknowledge', async (req, res) => { res.json(await exports.acknowledge(req.params.id, req.body as unknown)); });
   app.post('/api/sessions/:id/package/export', async (req, res) => {
@@ -31,20 +33,25 @@ export function createApp(repository: SessionRepository, policy: AccessPolicy = 
   });
   app.get('/api/health', (_req, res) => { res.json({ status: 'ok', deployment: policy.kind, intake: process.env.PILOT_LOCAL_MODEL?.trim() ? 'ollama' : 'structured' }); });
   app.get('/api/ready', async (_req, res) => {
-    if (policy.kind === 'private') {
+    if (policy.kind !== 'local') {
       try { await policy.ready(); } catch { res.status(503).json({ status: 'unavailable', storage: 'unwritable' }); return; }
     }
-    res.json({ status: 'ready', storage: policy.kind === 'private' ? 'writable' : 'not-probed' });
+    res.json({ status: 'ready', storage: policy.kind === 'enterprise'?'postgres-connected':policy.kind === 'private' ? 'writable' : 'not-probed' });
   });
-  app.get('/api/seeds', async (_req, res) => { res.json(policy.kind === 'private' ? [] : await commands.seeds()); });
-  app.post('/api/sessions/seed', async (req, res) => { if (policy.kind === 'private') throw new ValidationError('Demo sessions are disabled in private deployment.'); res.status(201).json(await commands.createSeed(req.body as unknown)); });
+  app.get('/api/seeds', async (_req, res) => { res.json(policy.kind !== 'local' ? [] : await commands.seeds()); });
+  app.post('/api/sessions/seed', async (req, res) => { if (policy.kind !== 'local') throw new ValidationError('Demo sessions are disabled in private deployment.'); res.status(201).json(await commands.createSeed(req.body as unknown)); });
   app.post('/api/sessions', async (req, res) => {
-    if (policy.kind === 'private' && req.body?.providerMode !== 'PILOT') throw new ValidationError('Private deployment requires a sanitized PILOT session.', ['providerMode']);
+    if (policy.kind !== 'local' && req.body?.providerMode !== 'PILOT') throw new ValidationError('HTTPS deployment requires a sanitized PILOT session.', ['providerMode']);
     res.status(201).json(await commands.create(req.body as unknown));
   });
   app.get('/api/sessions/:id', async (req, res) => { res.json(await commands.load(req.params.id)); });
   app.post('/api/sessions/:id/input', async (req, res) => { res.json(await scope.saveInput(req.params.id, req.body as unknown)); });
   app.post('/api/sessions/:id/analyze', async (req, res) => {
+    if(policy.kind==='enterprise') {
+      try{res.json(await policy.repository.exclusiveAnalysis(req.params.id,()=>scope.analyze(req.params.id,req.body as unknown)));}
+      catch(e){if(e instanceof ApplicationError&&e.status===429)res.setHeader('Retry-After','10');throw e;}
+      return;
+    }
     if (policy.kind === 'private' && analysisRunning) {
       res.setHeader('Retry-After', '10'); res.status(429).json({ error: { code: 'BUSY', message: 'An analysis is already running. Wait for it to finish, then retry.' } }); return;
     }

@@ -1,20 +1,23 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 import { isAbsolute } from 'node:path';
+import type { EnterpriseRepository } from '../persistence/enterprise-repository.js';
 import type { Request, Response, NextFunction } from 'express';
 
 export type AccessPolicy =
   | { kind: 'local' }
+  | { kind: 'enterprise'; origin: URL; repository: EnterpriseRepository; ready: () => Promise<void> }
   | { kind: 'private'; origin: URL; operator: string; passwordHash: string; ready: () => Promise<void> };
 
 export type DeploymentConfig =
   | { kind: 'local'; dataDir: string; host: '127.0.0.1'; port: 3001 }
+  | { kind: 'enterprise'; host: string; port: number; origin: URL; certFile: string; keyFile: string }
   | { kind: 'private'; dataDir: string; host: string; port: number; origin: URL; operator: string; passwordHash: string; certFile: string; keyFile: string };
 
 export function deploymentConfig(env: NodeJS.ProcessEnv): DeploymentConfig {
   const mode = env.APP_MODE ?? (env.NODE_ENV === 'production' ? '' : 'local');
   if (mode === 'local') return { kind: 'local', dataDir: env.DATA_DIR ?? '.data', host: '127.0.0.1', port: 3001 };
-  if (mode !== 'private') throw Error('Set APP_MODE=private for private HTTPS deployment, or APP_MODE=local for loopback development.');
+  if (mode !== 'private' && mode !== 'enterprise') throw Error('Set APP_MODE=enterprise or private for HTTPS deployment, or APP_MODE=local for loopback development.');
   const required = (key: string) => {
     const value = env[key]?.trim();
     if (!value) throw Error(`Missing required deployment setting: ${key}`);
@@ -23,16 +26,19 @@ export function deploymentConfig(env: NodeJS.ProcessEnv): DeploymentConfig {
   const origin = new URL(required('APP_ORIGIN'));
   if (origin.protocol !== 'https:' || origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash)
     throw Error('APP_ORIGIN must be an HTTPS origin without a path, credentials, query or fragment.');
-  const dataDir = required('DATA_DIR'), certFile = required('TLS_CERT_FILE'), keyFile = required('TLS_KEY_FILE');
-  if (![dataDir, certFile, keyFile].every(isAbsolute)) throw Error('DATA_DIR and TLS files must be absolute paths.');
-  const operator = env.APP_OPERATOR?.trim() || 'operator';
-  if (!/^[a-zA-Z0-9._-]{1,64}$/.test(operator)) throw Error('APP_OPERATOR must be a simple operator name.');
-  const passwordHash = required('APP_PASSWORD_SHA256');
-  if (!/^[a-f0-9]{64}$/.test(passwordHash)) throw Error('APP_PASSWORD_SHA256 must be a lowercase 64-character SHA-256 digest.');
+  const certFile = required('TLS_CERT_FILE'), keyFile = required('TLS_KEY_FILE');
+  if (![certFile, keyFile].every(isAbsolute)) throw Error('TLS files must be absolute paths.');
   const host = env.APP_BIND?.trim() || '127.0.0.1';
   if (isIP(host) !== 4) throw Error('APP_BIND must be an IPv4 address. Keep the default loopback unless private network access is intended.');
   const port = Number(origin.port || '443');
   if (port < 1 || port > 65535) throw Error('APP_ORIGIN must specify a valid TCP port.');
+  if (mode === 'enterprise') return { kind: 'enterprise', origin, host, port, certFile, keyFile };
+  const dataDir=required('DATA_DIR');
+  if(!isAbsolute(dataDir)) throw Error('DATA_DIR must be an absolute path.');
+  const operator = env.APP_OPERATOR?.trim() || 'operator';
+  if (!/^[a-zA-Z0-9._-]{1,64}$/.test(operator)) throw Error('APP_OPERATOR must be a simple operator name.');
+  const passwordHash = required('APP_PASSWORD_SHA256');
+  if (!/^[a-f0-9]{64}$/.test(passwordHash)) throw Error('APP_PASSWORD_SHA256 must be a lowercase 64-character SHA-256 digest.');
   return { kind: 'private', origin, dataDir, host, port, operator, passwordHash, certFile, keyFile };
 }
 
@@ -69,6 +75,7 @@ export function accessBoundary(policy: AccessPolicy) {
     if ((origin !== undefined && origin !== policy.origin.origin) || (!safe && origin !== policy.origin.origin)) {
       failure(res, 403, 'FORBIDDEN', 'A matching Origin is required for writes.'); return;
     }
+    if(policy.kind==='enterprise') {next();return;}
     const authorization = req.get('authorization') ?? '';
     let username = '', password = '';
     if (authorization.length <= 512 && /^Basic [A-Za-z0-9+/]+={0,2}$/i.test(authorization)) {
