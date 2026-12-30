@@ -125,7 +125,10 @@ export class ScopeCommands {
     const blockers=conflictBlockers(s);if(blockers.length)throw new ValidationError(blockers.join(' '),['conflicts']);
     return this.commit(s,expectedRevision);
   }
-  async readScope(id: string) { return scopeStatus(await this.repository.load(id)); }
+  async readScope(id: string) {
+    const session = await this.repository.load(id);
+    return { ...scopeStatus(session), sessionId: session.id, revision: session.revision };
+  }
   async editRequirement(id: string, requirementId: string, input: unknown) {
     const { expectedRevision, patch } = parseCommand(RequirementEditSchema, input);
     const session = await this.snapshot(id, expectedRevision); const old = activeRecord(session.requirements, requirementId); const before = structuredClone(old);

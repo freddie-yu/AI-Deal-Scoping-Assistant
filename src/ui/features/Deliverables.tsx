@@ -23,9 +23,9 @@ export function Deliverables({ area, session, mutate, busy, scope }: { area: key
   async function act(path: string, body: object) { setError(''); try { await mutate(path, body); } catch (e) { setError(e instanceof Error ? e.message : 'Request failed.'); } }
   const diagramSections: ArtifactSection[] = Object.values({ ...Object.fromEntries(accepted.map(a => [a.id, a])), ...Object.fromEntries(sections.map(a => [a.id, a])) });
   return <>
-    <section className="panel"><div className="row"><h3>{scope?.eligibility.eligible ? 'Scope eligible' : 'Scope review required'}</h3><span className="chip">{session.providerMode === 'PILOT' ? 'Deterministic reference templates · human acceptance required' : 'MOCK proposals · human acceptance required'}</span></div>
+    <section className="panel"><div className="row"><h3>{!scope ? 'Checking scope…' : scope.eligibility.eligible ? 'Scope eligible' : 'Scope review required'}</h3><span className="chip">{session.providerMode === 'PILOT' ? 'Deterministic reference templates · human acceptance required' : 'MOCK proposals · human acceptance required'}</span></div>
       <p>{operation === 'architecture' ? 'Supported in this submission: AWS. Inspect service rationale, trade-offs, security and source grounding.' : operation === 'delivery' ? 'Review phases, dependencies, suggested skills and advisory complexity. After accepting workstreams, prepare and review the deterministic estimation basis above.' : 'Generate connected proposals from the approved scope, inspect their evidence, then accept or reject each section.'}</p>
-      {!scope?.eligibility.eligible && <p className="muted">Approve the current reviewed scope in Requirements before generation or acceptance.</p>}
+      {scope && !scope.eligibility.eligible && <p className="muted">Approve the current reviewed scope in Requirements before generation or acceptance.</p>}
       <button className="primary" disabled={busy || !scope?.eligibility.eligible} onClick={() => { setView('proposals'); void act('generate', { operation }); }}>{labels[operation]}</button>
     </section>
     {error && <p role="alert" className="error">{error}</p>}{run?.error && <p className="error">{run.error.message}</p>}

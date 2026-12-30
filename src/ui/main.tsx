@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ScopingSessionSchema, type ScopingSession } from '../domain/index.js';
 import './styles.css';
-import { api, type ScopeStatus } from './api.js';
+import { api, type ScopeSnapshot } from './api.js';
 import { Requirements } from './features/Requirements.js';
 import { Quality } from './features/Quality.js';
 const areas = ['Requirements', 'PRD & Scope', 'Architecture', 'Data / Integration / AI', 'Estimate', 'Quality / Final Package'] as const;
@@ -15,9 +15,29 @@ function App() {
   const [customer, setCustomer] = useState(''); const [opportunity, setOpportunity] = useState('');
   const [loadId, setLoadId] = useState(''); const [busy, setBusy] = useState(false);
   const [server, setServer] = useState('Checking server…'); const [status, setStatus] = useState('No session loaded'); const [error, setError] = useState('');
-  const [seeds, setSeeds] = useState<{ id: string; title: string }[]>([]); const [seed, setSeed] = useState('modernization'); const [scope, setScope] = useState<ScopeStatus | null>(null);
+  const [seeds, setSeeds] = useState<{ id: string; title: string }[]>([]); const [seed, setSeed] = useState('modernization'); const [scopeSnapshot, setScopeSnapshot] = useState<ScopeSnapshot | null>(null);
+  // Never render a newly committed session with the previous revision's eligibility.
+  // Clearing scope in a passive effect happens after the render and can briefly
+  // re-enable a mutation button, only to disable it before the click dispatches.
+  const scope = session && scopeSnapshot?.sessionId === session.id && scopeSnapshot.revision === session.revision
+    ? scopeSnapshot : null;
   useEffect(() => { void api('/api/seeds').then(value => setSeeds(value as typeof seeds)).catch(() => setError('Seed list unavailable. Check the local server.')); }, []);
-  useEffect(() => { setScope(null); let current = true; if (session) void api(`/api/sessions/${session.id}/scope`).then(value => { if (current) setScope(value as ScopeStatus); }).catch(() => { if (current) setError('Scope status could not be loaded.'); }); return () => { current = false; }; }, [session]);
+  useEffect(() => {
+    let current = true;
+    if (session) void api(`/api/sessions/${session.id}/scope`).then(value => {
+      if (!current) return;
+      const snapshot = value as ScopeSnapshot;
+      if (snapshot.sessionId !== session.id || snapshot.revision !== session.revision) {
+        setScopeSnapshot(null);
+        setError('Scope status belongs to another revision. Reload the local session before continuing.');
+        return;
+      }
+      setScopeSnapshot(snapshot);
+    }).catch(() => {
+      if (current) { setScopeSnapshot(null); setError('Scope status could not be loaded.'); }
+    });
+    return () => { current = false; };
+  }, [session]);
   async function mutate(path: string, body: object = {}, method: 'POST' | 'PATCH' = 'POST') {
     if (!session) return;
     setBusy(true); setError(''); setStatus('Saving…');

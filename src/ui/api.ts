@@ -9,3 +9,5 @@ export async function api(path: string, options?: RequestInit): Promise<unknown>
 }
 export type Mutate = (path: string, body?: object, method?: 'POST' | 'PATCH') => Promise<void>;
 export type ScopeStatus = { status: 'NOT_READY' | 'READY_FOR_REVIEW' | 'APPROVED'; blockers: string[]; warnings: string[]; eligibility: { eligible: boolean; reasons: string[] } };
+
+export type ScopeSnapshot = ScopeStatus & { sessionId: string; revision: number };
