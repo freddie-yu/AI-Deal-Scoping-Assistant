@@ -34,7 +34,14 @@ test('Phase 4 flagship scale change reviews bounded proposals and preserves unre
   const before = await estimatedSeed(request), id = before.id;
   const preserved = Object.values(before.artifactSections).filter(a => ['PRD:prd-personas', 'FUNCTIONAL_SCOPE:cap-fr-01'].includes(a.sectionKey));
   const scale = Object.values(before.requirements).find(r => r.measures?.expectedUsers)!;
-  const read = async (): Promise<ScopingSession> => (await request.get(`/api/sessions/${id}`)).json();
+  // A pooled inspection connection can be closed at the HTTP keep-alive boundary
+  // while UI mutations continue on another connection. One ECONNRESET retry is safe
+  // for this read-only GET; never retry a mutation or an HTTP failure here.
+  const read = async (): Promise<ScopingSession> => {
+    const response = await request.get(`/api/sessions/${id}`, { maxRetries: 1 });
+    expect(response.ok(), await response.text()).toBe(true);
+    return response.json();
+  };
   await load(page, id); await page.getByRole('button', { name: 'Quality / Final Package', exact: true }).click();
   await clickMutation(page, 'Run quality gate'); await expect(page.getByTestId('quality-gate')).toContainText('REVIEW_REQUIRED');
   await page.getByRole('button', { name: 'Requirements', exact: true }).click();
@@ -104,8 +111,11 @@ test('Phase 4 rate-only impact preserves architecture and physical effort while 
 
 test('Phase 4 records a browser diagram rendering failure as a blocking gate finding', async ({ page, request }) => {
   test.setTimeout(180000); const s = await estimatedSeed(request);
-  await page.route('**/assets/mermaid.core-*.js', route => route.abort());
+  let blocked = 0;
+  // Block the app-owned lazy renderer entry, not a version-specific Mermaid chunk.
+  await page.route('**/assets/architecture-renderer-*.js', route => { blocked++; return route.abort(); });
   await load(page, s.id); await page.getByRole('button', { name: 'Quality / Final Package', exact: true }).click();
+  await expect.poll(() => blocked).toBeGreaterThan(0);
   await clickMutation(page, 'Run quality gate');
   await expect(page.getByTestId('quality-gate')).toContainText('BLOCKED');
   await expect(page.getByTestId('quality-gate')).toContainText('The architecture diagram failed to render.');

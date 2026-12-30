@@ -1,5 +1,5 @@
 import { retainControlledChange } from '../impact/history.js';
-import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
+import { mkdir, open, readFile, writeFile, rename, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ScopingSessionSchema, SessionIdSchema, type ScopingSession } from '../domain/index.js';
@@ -41,19 +41,27 @@ export class JsonSessionRepository implements SessionRepository {
     validateScopeIntegrity(parsed.data);
     return parsed.data;
   }
+  private async syncDirectory() {
+    // POSIX rename durability needs a directory fsync after the files are flushed.
+    // Windows does not support opening directories this way.
+    if (process.platform === 'win32') return;
+    const directory = await open(this.directory, 'r');
+    try { await directory.sync(); } finally { await directory.close(); }
+  }
   private async replace(session: ScopingSession, previous?: ScopingSession) {
     if (previous?.exportReceipts?.some((r, i) => JSON.stringify(r) !== JSON.stringify(session.exportReceipts?.[i]))) throw new ValidationError('Export receipts are immutable.');
     const temporary = this.path(session.id, `.${randomUUID()}.tmp`);
     const backupTemporary = this.path(session.id, `.${randomUUID()}.previous.tmp`);
     try {
       await mkdir(this.directory, { recursive: true, mode: 0o700 });
-      await writeFile(temporary, JSON.stringify(session, null, 2), { flag: 'wx', mode: 0o600 });
+      await writeFile(temporary, JSON.stringify(session, null, 2), { flag: 'wx', mode: 0o600, flush: true });
       if (previous) {
-        await writeFile(backupTemporary, JSON.stringify(previous, null, 2), { flag: 'wx', mode: 0o600 });
+        await writeFile(backupTemporary, JSON.stringify(previous, null, 2), { flag: 'wx', mode: 0o600, flush: true });
         await rename(backupTemporary, this.path(session.id, '.previous.json'));
       }
       await rename(temporary, this.path(session.id));
-    } catch { throw new PersistenceError(); }
+      await this.syncDirectory();
+    } catch { throw new PersistenceError('Storage write could not be confirmed. Reload the case before retrying; the previous snapshot is retained where available.'); }
     finally { await Promise.all([rm(temporary, { force: true }), rm(backupTemporary, { force: true })]).catch(() => undefined); }
   }
   async create(session: ScopingSession) {
@@ -76,7 +84,7 @@ export class JsonSessionRepository implements SessionRepository {
   async delete(id: string, expectedRevision: number) {
     return this.serialize(id, async () => {
       if ((await this.load(id)).revision !== expectedRevision) throw new ConflictError();
-      try { await rm(this.path(id, '.previous.json'), { force: true }); await rm(this.path(id)); }
+      try { await rm(this.path(id, '.previous.json'), { force: true }); await rm(this.path(id)); await this.syncDirectory(); }
       catch (e) { if (e instanceof ApplicationError) throw e; throw new PersistenceError('Could not delete the local session.'); }
     });
   }

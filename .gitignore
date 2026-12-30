@@ -5,3 +5,12 @@ test-results/
 playwright-report/
 *.log
 .verification/
+
+# Deployment secrets and local TLS material
+.env
+.env.*
+!.env.example
+private.env
+*.pem
+*.key
+*.crt

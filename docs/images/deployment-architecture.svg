@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 460" role="img" aria-labelledby="title desc">
+  <title id="title">Private deployment architecture</title>
+  <desc id="desc">One operator connects via HTTPS to a single Node process with authentication, scope workflow and a private persistent data directory. Optional Ollama runs locally; backups live on a separate encrypted volume.</desc>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#58718b"/></marker></defs>
+  <rect width="1040" height="460" fill="#f5f7fa" rx="18"/>
+  <g font-family="system-ui, sans-serif" fill="#203449">
+    <text x="30" y="40" font-size="23" font-weight="700">Private deployment</text><text x="30" y="65" font-size="14" fill="#51667d">Single operator · single process · one trusted host</text>
+    <rect x="24" y="130" width="188" height="126" rx="12" fill="#fff" stroke="#b5c8d8"/>
+    <text x="118" y="171" text-anchor="middle" font-weight="700" font-size="17">Operator</text><text x="118" y="196" text-anchor="middle" font-size="13">Browser</text><text x="118" y="216" text-anchor="middle" font-size="13">Sanitized cases only</text>
+    <rect x="294" y="89" width="720" height="306" rx="15" fill="#eaf0f5" stroke="#bdcbd8" stroke-dasharray="6 5"/><text x="311" y="113" font-size="12" font-weight="700" fill="#47607b">TRUSTED HOST / PRIVATE NETWORK</text>
+    <path d="M213 193 H310" stroke="#58718b" stroke-width="2" marker-end="url(#arrow)"/><text x="262" y="181" text-anchor="middle" font-size="12" font-weight="600">HTTPS</text>
+    <rect x="312" y="130" width="345" height="248" rx="12" fill="#fff" stroke="#7d9db9" stroke-width="1.5"/>
+    <text x="330" y="160" font-size="18" font-weight="700">Node.js + Express</text><text x="330" y="184" font-size="13">TLS · operator authentication · origin checks</text>
+    <rect x="328" y="200" width="313" height="36" rx="6" fill="#edf3fb"/><text x="343" y="223" font-size="14">React workspace + versioned API</text>
+    <rect x="328" y="245" width="313" height="36" rx="6" fill="#edf3fb"/><text x="343" y="268" font-size="14">Source review → scope → deliverables</text>
+    <rect x="328" y="290" width="313" height="36" rx="6" fill="#edf3fb"/><text x="343" y="313" font-size="14">Estimate → quality gate → Markdown</text>
+    <text x="330" y="353" font-size="12" fill="#526980">One writer · revision checks · no remote AI fallback</text>
+    <path d="M657 206 H747" stroke="#58718b" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="749" y="139" width="246" height="109" rx="10" fill="#fff" stroke="#91ad9b"/><text x="765" y="168" font-size="16" font-weight="700">Private volume</text><text x="765" y="192" font-size="13">Current + previous JSON</text><text x="765" y="211" font-size="13">Exclusive lock + export hashes</text><text x="765" y="230" font-size="12" fill="#546b5a">Use encrypted storage</text>
+    <path d="M657 313 H747" stroke="#58718b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/><text x="702" y="300" text-anchor="middle" font-size="12">loopback</text>
+    <rect x="749" y="278" width="246" height="94" rx="10" fill="#fff" stroke="#b5c8d8"/><text x="765" y="307" font-size="16" font-weight="700">Optional Ollama</text><text x="765" y="331" font-size="13">127.0.0.1:11434</text><text x="765" y="350" font-size="13">Structured intake works offline</text>
+    <path d="M995 193 H1022 V419 H986" stroke="#58718b" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <rect x="590" y="401" width="397" height="42" rx="9" fill="#fff" stroke="#b5c8d8"/><text x="788" y="427" text-anchor="middle" font-size="13" font-weight="600">Stopped-service backup → separate encrypted storage</text>
+  </g>
+</svg>
