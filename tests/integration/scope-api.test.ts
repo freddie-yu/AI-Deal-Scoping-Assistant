@@ -34,7 +34,7 @@ it('exposes seeded analysis and review commands with controlled field errors', a
     expect(error.body.error.paths).toContain('requirement.description');
     for (const kind of ['requirements', 'assumptions', 'questions']) for (const id of Object.keys(s[kind])) ({ body: s } = await request(app).post(`/api/sessions/${s.id}/${kind}/${id}/review`).send({ expectedRevision: s.revision }).expect(200));
     ({ body: s } = await request(app).post(`/api/sessions/${s.id}/approve`).send({ expectedRevision: s.revision }).expect(200));
-    expect((await request(app).get(`/api/sessions/${s.id}/scope`).expect(200)).body.status).toBe('APPROVED');
+    expect((await request(app).get(`/api/sessions/${s.id}/scope`).expect(200)).body).toMatchObject({ status: 'APPROVED', sessionId: s.id, revision: s.revision });
     await request(app).patch(`/api/sessions/${s.id}/requirements/INT_01`).send({ expectedRevision: s.revision, patch: { id: 'INT_99' } }).expect(400);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
